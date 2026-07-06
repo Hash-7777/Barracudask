@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>HashReef</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+    />
+    <link rel="stylesheet" href="css/styles.css" />
+  </head>
+  <body>
+    <!-- ── Intro splash ─────────────────────────────────────── -->
+    <div id="intro">
+      <div class="intro-inner">
+        <div class="intro-orb">
+          <span class="sonar"></span>
+          <span class="sonar s2"></span>
+          <span class="sonar s3"></span>
+          <span class="orb-fish">🐟</span>
+        </div>
+        <h1 class="intro-title">HashReef</h1>
+        <p class="intro-sub">A living fishing atlas</p>
+        <p class="intro-hint">click anywhere · or press Enter</p>
+      </div>
+    </div>
+
+    <!-- ── App ──────────────────────────────────────────────── -->
+    <div id="app">
+      <header class="topbar" data-tauri-drag-region>
+        <div class="brand">
+          <span class="logo">🐟</span>
+          <span class="brand-text">
+            <b>HashReef</b>
+            <small>living fishing atlas</small>
+          </span>
+        </div>
+        <div class="topbar-actions">
+          <span id="providerPill" class="provider-pill"></span>
+          <span id="connPill" class="conn-pill"></span>
+          <button id="btnImagery" class="icon-btn" title="Day / night imagery">🌙</button>
+          <button id="btnHome" class="icon-btn" title="Reset the globe">🌍</button>
+          <button id="openSettings" class="icon-btn" title="Settings">⚙️</button>
+        </div>
+      </header>
+
+      <main class="workspace">
+        <!-- Catalog -->
+        <aside class="panel catalog">
+          <div class="panel-head">
+            <h2>Fish</h2>
+            <span id="catalogCount" class="count"></span>
+          </div>
+          <input id="catalogSearch" class="search" placeholder="Search species…" />
+          <div id="catalogList" class="fish-list"></div>
+          <div class="catalog-foot">
+            Not listed? Ask the specialist — it looks up any species live.
+          </div>
+        </aside>
+
+        <!-- Globe -->
+        <section class="globe-wrap">
+          <div id="globeViz"></div>
+          <div id="fishInfo" class="info-card"></div>
+          <div class="globe-legend">
+            <span><i class="dot known"></i> documented route</span>
+            <span><i class="dot est"></i> estimated route</span>
+            <span><i class="dot hot"></i> catch spot</span>
+            <span><i class="dot occ"></i> live record</span>
+          </div>
+        </section>
+
+        <!-- Chat -->
+        <aside class="panel chat">
+          <div class="panel-head">
+            <h2>Fish specialist</h2>
+          </div>
+          <div id="chatMessages" class="messages"></div>
+          <form id="chatForm" class="composer">
+            <textarea id="chatInput" rows="1" placeholder="Ask about any fish…"></textarea>
+            <button id="chatSend" type="submit" class="send" title="Send">➤</button>
+          </form>
+        </aside>
+      </main>
+    </div>
+
+    <!-- ── Settings modal ───────────────────────────────────── -->
+    <div id="settingsModal" class="modal">
+      <div class="modal-card">
+        <div class="modal-head">
+          <h2>Settings</h2>
+          <button id="setClose" class="icon-btn" title="Close">✕</button>
+        </div>
+
+        <div class="set-section">
+          <label class="set-label">Connectivity</label>
+          <div class="radio-row">
+            <label><input type="radio" name="conn" value="auto" /> Auto</label>
+            <label><input type="radio" name="conn" value="online" /> Online</label>
+            <label><input type="radio" name="conn" value="offline" /> Offline</label>
+          </div>
+          <p class="set-hint">Offline uses only bundled data + a local model — great out on the water.</p>
+        </div>
+
+        <div class="set-section">
+          <label class="set-label">Globe imagery</label>
+          <div class="radio-row">
+            <label><input type="radio" name="imagery" value="night" /> 🌙 Night lights</label>
+            <label><input type="radio" name="imagery" value="day" /> ☀️ Blue marble</label>
+          </div>
+        </div>
+
+        <div class="set-section">
+          <label class="set-label" for="setProvider">AI provider (the specialist's brain)</label>
+          <select id="setProvider" class="set-input"></select>
+
+          <div id="setOllamaRow" class="set-row">
+            <label class="set-sub" for="setOllama">Ollama host</label>
+            <input id="setOllama" class="set-input" placeholder="http://127.0.0.1:11434" />
+          </div>
+
+          <div id="setKeyRow" class="set-row">
+            <label class="set-sub" for="setKey">API key <span id="setKeyStatus" class="key-status">…</span></label>
+            <div class="set-inline">
+              <input id="setKey" type="password" class="set-input" placeholder="Paste key…" autocomplete="off" />
+              <button id="setSaveKey" class="btn-sm">Save key</button>
+            </div>
+          </div>
+
+          <label class="set-sub" for="setModel">Model</label>
+          <div class="set-inline">
+            <input id="setModel" class="set-input" list="setModelList" placeholder="(default)" />
+            <button id="setLoadModels" class="btn-sm">Load</button>
+          </div>
+          <datalist id="setModelList"></datalist>
+          <p class="set-hint">Keys are stored locally on this Mac (localStorage), never uploaded.</p>
+        </div>
+
+        <div class="modal-foot">
+          <button id="setSave" class="btn-primary">Save</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Scripts (order matters; no build step) ───────────── -->
+    <script src="vendor/globe.gl.min.js"></script>
+    <script src="platform/index.js"></script>
+    <script src="platform/tauri/keychain.js"></script>
+    <script src="js/data/fish.js"></script>
+    <script src="js/data/sources.js"></script>
+    <script src="js/globe.js"></script>
+    <script src="js/agent.js"></script>
+    <script src="js/ui/catalog.js"></script>
+    <script src="js/ui/chat.js"></script>
+    <script src="js/ui/settings.js"></script>
+    <script src="js/app.js"></script>
+    <script src="main.js"></script>
+  </body>
+</html>

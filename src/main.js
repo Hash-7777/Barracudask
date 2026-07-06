@@ -1,0 +1,117 @@
+// ==============================================================
+// HashReef — boot / intro controller
+//
+// 1. Restores the last window size & position (Tauri), centering on
+//    first launch, then reveals the window (it starts hidden).
+// 2. Runs a short intro splash; click / Enter / Space dismisses it
+//    and cross-fades into the app.
+// 3. Desktop guards: block right-click + native image drag.
+// ==============================================================
+(function () {
+  "use strict";
+
+  // ── Window position & size restore ───────────────────────────
+  (async function initWindowState() {
+    if (!window.__TAURI_INTERNALS__) return;
+    const invoke = window.__TAURI_INTERNALS__.invoke;
+    if (!invoke) return;
+
+    const read = (key) => {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : null;
+      } catch { return null; }
+    };
+    const finite = (v) => Number.isFinite(Number(v));
+    const show = async () => { try { await invoke("plugin:window|show"); } catch {} };
+
+    try {
+      const size = read("hr_win_size");
+      if (size && finite(size.width) && finite(size.height)) {
+        try {
+          await invoke("plugin:window|set_size", {
+            value: { Physical: { width: Math.round(+size.width), height: Math.round(+size.height) } },
+          });
+        } catch {}
+      }
+      const pos = read("hr_win_pos");
+      if (pos && finite(pos.x) && finite(pos.y)) {
+        try {
+          await invoke("plugin:window|set_position", {
+            value: { Physical: { x: Math.round(+pos.x), y: Math.round(+pos.y) } },
+          });
+        } catch { try { await invoke("plugin:window|center"); } catch {} }
+      } else {
+        try { await invoke("plugin:window|center"); } catch {}
+      }
+
+      let lx, ly, lw, lh;
+      setInterval(async () => {
+        try {
+          const p = await invoke("plugin:window|outer_position");
+          if (p && (p.x !== lx || p.y !== ly)) {
+            lx = p.x; ly = p.y;
+            localStorage.setItem("hr_win_pos", JSON.stringify({ x: p.x, y: p.y }));
+          }
+        } catch {}
+        try {
+          const s = await invoke("plugin:window|inner_size");
+          if (s && (s.width !== lw || s.height !== lh)) {
+            lw = s.width; lh = s.height;
+            localStorage.setItem("hr_win_size", JSON.stringify({ width: s.width, height: s.height }));
+          }
+        } catch {}
+      }, 3000);
+    } catch {} finally {
+      await show();
+    }
+  })();
+
+  // ── Intro splash ─────────────────────────────────────────────
+  let exited = false;
+  const MIN_WAIT = 1400;
+  const t0 = Date.now();
+
+  function launchApp() {
+    if (exited) return;
+    if (Date.now() - t0 < MIN_WAIT) return;
+    exited = true;
+    const intro = document.getElementById("intro");
+    const app = document.getElementById("app");
+    requestAnimationFrame(() => {
+      if (intro) { intro.style.transition = "opacity .8s ease"; intro.style.opacity = "0"; }
+      if (app) { app.style.opacity = "0"; app.style.visibility = "visible"; }
+    });
+    setTimeout(() => {
+      if (app) { app.style.transition = "opacity .7s ease"; app.style.opacity = "1"; }
+    }, 220);
+    setTimeout(() => {
+      if (intro) { intro.style.visibility = "hidden"; intro.style.pointerEvents = "none"; }
+      document.getElementById("chatInput")?.focus();
+    }, 900);
+  }
+
+  const intro = document.getElementById("intro");
+  if (intro) intro.addEventListener("click", launchApp);
+  window.addEventListener("keydown", function onKey(e) {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      launchApp();
+      window.removeEventListener("keydown", onKey);
+    }
+  });
+  // Auto-advance after a moment so it never blocks.
+  setTimeout(launchApp, 2600);
+
+  // ── Desktop guards ───────────────────────────────────────────
+  document.addEventListener("contextmenu", (e) => {
+    const t = e.target;
+    if (!t) { e.preventDefault(); return; }
+    const ok = t.closest('input, textarea, [contenteditable="true"], .bubble, pre, code, .selectable');
+    if (!ok) e.preventDefault();
+  });
+  document.addEventListener("dragstart", (e) => {
+    const tag = e.target?.tagName;
+    if (tag === "IMG" || tag === "CANVAS") e.preventDefault();
+  });
+})();
