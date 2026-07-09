@@ -1,5 +1,5 @@
 // ==============================================================
-// HashReef — Rust command modules
+// Barracudask — Rust command modules
 //
 // Custom IPC commands invoked from JS via window.__TAURI__.
 // Keep this surface small: each command is OS access the WebView

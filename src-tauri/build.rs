@@ -1,5 +1,5 @@
 // ==============================================================
-// HashReef — Tauri build script
+// Barracudask — Tauri build script
 //
 // Cargo runs this BEFORE compiling the crate. tauri_build::build()
 // validates tauri.conf.json, generates capability schemas, embeds

@@ -17,13 +17,6 @@ window.HR = window.HR || {};
   const F = 'fill="currentColor"';
 
   const SYMBOLS = `
-  <symbol id="bk-logo" viewBox="0 0 64 28">
-    <path ${F} fill-rule="evenodd" d="M14 14 C26 6 46 7 62 14 C46 21 26 22 14 14 Z M53.5 13 m-1.7 0 a1.7 1.7 0 1 0 3.4 0 a1.7 1.7 0 1 0 -3.4 0 Z"/>
-    <path ${F} d="M14 14 L2.5 5.5 L9 14 L2.5 22.5 Z"/>
-    <path ${F} d="M27 9.2 C33 4.2 40 4.2 45 9.4 C39 8 33 8 27 9.2 Z"/>
-    <path ${F} d="M32 19.8 C36 23.6 41 23.6 45 19.8 C40 20.6 36 20.6 32 19.8 Z"/>
-  </symbol>
-
   <symbol id="bk-fish" viewBox="0 0 24 24">
     <path ${F} fill-rule="evenodd" d="M3 12 C7 7 14 6 20 9 C21.6 9.8 22.6 11 22.6 12 C22.6 13 21.6 14.2 20 15 C14 18 7 17 3 12 Z M17.5 11 m-1 0 a1 1 0 1 0 2 0 a1 1 0 1 0 -2 0 Z"/>
     <path ${F} d="M3 12 L-0.2 8 M3 12 L-0.2 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>

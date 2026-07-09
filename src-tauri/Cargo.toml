@@ -1,5 +1,5 @@
 # ==============================================================
-# HashReef — Rust package manifest
+# Barracudask — Rust package manifest
 #
 # Two halves of the app:
 #   • src/          → JavaScript/HTML frontend (globe + UI + agent)

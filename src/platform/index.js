@@ -26,7 +26,7 @@ HR.openExternal = (url) => {
 };
 
 // Token-usage log — one measured record per model response to
-// ~/.hashreef/usage.jsonl so HashMeterAi can count HashReef usage
+// ~/.barracudask/usage.jsonl so HashMeterAi can count Barracudask usage
 // accurately. Best-effort + metadata-only; a failure never disturbs
 // a chat.
 HR.usageLog = {
