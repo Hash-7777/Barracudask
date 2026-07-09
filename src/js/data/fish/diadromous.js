@@ -48,17 +48,17 @@ HR.FISH = (HR.FISH || []).concat([
     hotspots: [
       {
         name: "Norwegian rivers",
-        lat: 62.5,
-        lng: 7
+        lat: 62.6,
+        lng: 6.8
       },
       {
         name: "Scottish Highlands",
-        lat: 57.5,
-        lng: -4.5
+        lat: 57.7,
+        lng: -4.1
       },
       {
         name: "Newfoundland",
-        lat: 48.5,
+        lat: 47.8,
         lng: -56
       }
     ],
@@ -70,8 +70,8 @@ HR.FISH = (HR.FISH || []).concat([
       route: [
         {
           name: "Natal river (Scotland)",
-          lat: 57.5,
-          lng: -4.5,
+          lat: 57.7,
+          lng: -4.1,
           month: "Smolt: spring"
         },
         {
@@ -92,8 +92,8 @@ HR.FISH = (HR.FISH || []).concat([
         },
         {
           name: "Spawning river (return)",
-          lat: 57.5,
-          lng: -4.5,
+          lat: 57.7,
+          lng: -4.1,
           month: "Autumn"
         }
       ]
@@ -140,8 +140,8 @@ HR.FISH = (HR.FISH || []).concat([
       },
       {
         name: "Fraser River, BC",
-        lat: 49.2,
-        lng: -122.9
+        lat: 49.1,
+        lng: -123
       }
     ],
     migration: {
@@ -152,8 +152,8 @@ HR.FISH = (HR.FISH || []).concat([
       route: [
         {
           name: "Fraser River nursery",
-          lat: 49.2,
-          lng: -122.9,
+          lat: 49.1,
+          lng: -123,
           month: "Fry"
         },
         {
@@ -169,8 +169,8 @@ HR.FISH = (HR.FISH || []).concat([
         },
         {
           name: "Return to Fraser",
-          lat: 49.2,
-          lng: -122.9,
+          lat: 49.1,
+          lng: -123,
           month: "Summer run"
         }
       ]
@@ -212,8 +212,8 @@ HR.FISH = (HR.FISH || []).concat([
     hotspots: [
       {
         name: "River Severn, UK",
-        lat: 51.8,
-        lng: -2.4
+        lat: 51.4,
+        lng: -3.2
       },
       {
         name: "Dutch IJsselmeer",
@@ -229,8 +229,8 @@ HR.FISH = (HR.FISH || []).concat([
       route: [
         {
           name: "European river (Severn)",
-          lat: 51.8,
-          lng: -2.4,
+          lat: 51.4,
+          lng: -3.2,
           month: "Silver eel: autumn"
         },
         {
@@ -304,8 +304,8 @@ HR.FISH = (HR.FISH || []).concat([
       },
       {
         name: "Hudson River",
-        lat: 41.7,
-        lng: -73.9
+        lat: 41.1,
+        lng: -73.5
       }
     ],
     migration: {
@@ -381,12 +381,12 @@ HR.FISH = (HR.FISH || []).concat([
     hotspots: [
       {
         name: "Pacific Northwest rivers",
-        lat: 46.5,
-        lng: -122
+        lat: 47.2,
+        lng: -122.7
       },
       {
         name: "Great Lakes tributaries",
-        lat: 44,
+        lat: 44.1,
         lng: -83
       }
     ],
@@ -398,8 +398,8 @@ HR.FISH = (HR.FISH || []).concat([
       route: [
         {
           name: "Natal river (PNW)",
-          lat: 46.5,
-          lng: -122,
+          lat: 47.2,
+          lng: -122.7,
           month: "Smolt: spring"
         },
         {
@@ -410,8 +410,8 @@ HR.FISH = (HR.FISH || []).concat([
         },
         {
           name: "Return to river",
-          lat: 46.5,
-          lng: -122,
+          lat: 47.2,
+          lng: -122.7,
           month: "Winter/summer run"
         }
       ]
@@ -461,7 +461,7 @@ HR.FISH = (HR.FISH || []).concat([
       {
         name: "Kenai River, Alaska",
         lat: 60.5,
-        lng: -151.1
+        lng: -151.4
       }
     ],
     migration: {
@@ -533,8 +533,8 @@ HR.FISH = (HR.FISH || []).concat([
       },
       {
         name: "Top End rivers, NT",
-        lat: -12.4,
-        lng: 132.5
+        lat: -12,
+        lng: 132.4
       }
     ],
     migration: {
@@ -545,8 +545,8 @@ HR.FISH = (HR.FISH || []).concat([
       route: [
         {
           name: "Upstream freshwater",
-          lat: -14.2,
-          lng: 135,
+          lat: -14.6,
+          lng: 135.5,
           month: "Growth"
         },
         {
@@ -600,7 +600,7 @@ HR.FISH = (HR.FISH || []).concat([
       {
         name: "Scottish & Welsh rivers",
         lat: 52.5,
-        lng: -3.8
+        lng: -4.2
       },
       {
         name: "Scandinavian coasts",
@@ -617,7 +617,7 @@ HR.FISH = (HR.FISH || []).concat([
         {
           name: "Natal river",
           lat: 52.5,
-          lng: -3.8,
+          lng: -4.2,
           month: "Smolt: spring"
         },
         {
@@ -629,7 +629,7 @@ HR.FISH = (HR.FISH || []).concat([
         {
           name: "Return to river",
           lat: 52.5,
-          lng: -3.8,
+          lng: -4.2,
           month: "Autumn"
         }
       ]

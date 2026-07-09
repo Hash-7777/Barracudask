@@ -239,8 +239,8 @@ HR.FISH = (HR.FISH || []).concat([
       route: [
         {
           name: "Tropical spawning waters",
-          lat: 22,
-          lng: -78,
+          lat: 22.2,
+          lng: -77.7,
           month: "Spring"
         },
         {
@@ -475,7 +475,7 @@ HR.FISH = (HR.FISH || []).concat([
         {
           name: "Carolinas / Gulf (summer)",
           lat: 30,
-          lng: -81.5,
+          lng: -81.3,
           month: "Summer"
         }
       ]
