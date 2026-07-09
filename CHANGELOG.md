@@ -7,13 +7,14 @@ All notable changes to this project are documented here. The format is based on
 ## [Unreleased]
 
 ### Added
-- Real Barracudask logo wired through the app UI, the splash, and the full app-icon set
-  (desktop `.icns` / `.ico` / PNGs plus iOS and Android launcher icons).
+- The original, hand-drawn Barracudask barracuda logo wired through the app UI, the splash,
+  and the full app-icon set (desktop `.icns` / `.ico` / PNGs plus iOS and Android launcher
+  icons).
 - Responsive layout: below 860px the three-column workspace becomes a full-bleed globe with
   slide-in species and chat drawers, with iOS safe-area insets.
 - iOS and Android bundle targets declared in the Tauri config (mobile-ready).
-- Premium README with hand-built SVG art (hero banner, UI mockup, architecture and
-  action-protocol diagrams) and full contributor docs: `docs/ARCHITECTURE.md`,
+- Premium README with hand-built SVG art (hero banner, architecture and action-protocol
+  diagrams) and full contributor docs: `docs/ARCHITECTURE.md`,
   `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`, issue/PR templates, and CI.
 
 ### Changed

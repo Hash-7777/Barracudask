@@ -1,91 +1,78 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="720" viewBox="0 0 1040 720" role="img" aria-label="Barracudask architecture diagram">
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="820" viewBox="0 0 1120 820" role="img" aria-label="Barracudask architecture diagram">
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="#060d16"/><stop offset="1" stop-color="#0a1a2b"/>
     </linearGradient>
-    <linearGradient id="ac" x1="0" y1="0" x2="1" y2="0">
+    <linearGradient id="ac" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#34f5c5"/><stop offset="1" stop-color="#38bdf8"/>
     </linearGradient>
     <style>
-      .bandlbl { font: 600 12px -apple-system,'Segoe UI',Helvetica,Arial,sans-serif; letter-spacing: .12em; text-transform: uppercase; fill: #5f86ab; }
-      .node  { fill: #11263b; stroke: #2a557a; stroke-width: 1.2; }
-      .node.accent { stroke: #34f5c5; }
-      .t   { font: 600 14px -apple-system,'Segoe UI',Helvetica,Arial,sans-serif; fill: #e9f1fb; }
-      .s   { font: 400 11.5px -apple-system,'Segoe UI',Helvetica,Arial,sans-serif; fill: #90aecb; }
-      .flow { stroke: #3d7ba8; stroke-width: 1.6; fill: none; marker-end: url(#arrow); }
-      .flow.cy { stroke: #34f5c5; }
+      .band   { fill: #0b1a2b; stroke: #1c3b58; }
+      .bandlbl{ font: 700 14px -apple-system,'Segoe UI',Helvetica,Arial,sans-serif; letter-spacing: .13em; text-transform: uppercase; fill: #6f9bc0; }
+      .node   { fill: #11263b; stroke: #2a557a; stroke-width: 1.4; }
+      .node.accent { stroke: #34f5c5; stroke-width: 1.8; }
+      .t  { font: 700 17px -apple-system,'Segoe UI',Helvetica,Arial,sans-serif; fill: #eef6ff; }
+      .s  { font: 400 13.5px -apple-system,'Segoe UI',Helvetica,Arial,sans-serif; fill: #9fbdd8; }
     </style>
-    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-      <path d="M0 0 L10 5 L0 10 z" fill="#3d7ba8"/>
-    </marker>
-    <marker id="arrowcy" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <marker id="down" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="9" markerHeight="9" orient="auto">
       <path d="M0 0 L10 5 L0 10 z" fill="#34f5c5"/>
+    </marker>
+    <marker id="right" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="9" markerHeight="9" orient="auto">
+      <path d="M0 0 L10 5 L0 10 z" fill="#5aa0cf"/>
     </marker>
   </defs>
 
-  <rect width="1040" height="720" fill="url(#bg)"/>
-  <text x="40" y="46" font-family="Georgia, serif" font-size="26" font-weight="600" fill="#eef6ff">Barracudask architecture</text>
-  <text x="40" y="70" class="s">Vanilla JS + Tauri v2 · no build step · one global namespace (HR.*) · local-first</text>
+  <rect width="1120" height="820" fill="url(#bg)"/>
+  <text x="48" y="52" font-family="Georgia, serif" font-size="31" font-weight="600" fill="#eef6ff">Barracudask architecture</text>
+  <text x="48" y="82" class="s" font-size="15">Vanilla JS + Tauri v2 · no build step · one tackle box of a namespace (HR.*) · local-first</text>
 
-  <!-- Presentation band -->
-  <rect x="40" y="96" width="700" height="128" rx="14" fill="#0b1a2b" stroke="#1c3b58"/>
-  <text x="60" y="120" class="bandlbl">Presentation · src/</text>
-  <g>
-    <rect class="node" x="60" y="134" width="150" height="72" rx="10"/><text class="t" x="76" y="164">index.html</text><text class="s" x="76" y="184">3-panel shell + sprite</text>
-    <rect class="node" x="226" y="134" width="150" height="72" rx="10"/><text class="t" x="242" y="164">ui/catalog</text><text class="s" x="242" y="184">species browser</text>
-    <rect class="node" x="392" y="134" width="150" height="72" rx="10"/><text class="t" x="408" y="164">ui/chat</text><text class="s" x="408" y="184">specialist thread</text>
-    <rect class="node" x="558" y="134" width="164" height="72" rx="10"/><text class="t" x="574" y="164">ui/settings</text><text class="s" x="574" y="184">provider + keys</text>
-  </g>
+  <!-- ============ Left stack: the layers ============ -->
+  <!-- Presentation -->
+  <rect class="band" x="44" y="108" width="724" height="150" rx="16"/>
+  <text x="66" y="136" class="bandlbl">Presentation · src/</text>
+  <rect class="node" x="66" y="152" width="160" height="86" rx="11"/><text class="t" x="84" y="188">index.html</text><text class="s" x="84" y="212">3-panel shell</text>
+  <rect class="node" x="242" y="152" width="160" height="86" rx="11"/><text class="t" x="260" y="188">ui/catalog</text><text class="s" x="260" y="212">species browser</text>
+  <rect class="node" x="418" y="152" width="160" height="86" rx="11"/><text class="t" x="436" y="188">ui/chat</text><text class="s" x="436" y="212">specialist thread</text>
+  <rect class="node" x="594" y="152" width="158" height="86" rx="11"/><text class="t" x="612" y="188">ui/settings</text><text class="s" x="612" y="212">provider + keys</text>
 
-  <!-- Core band -->
-  <rect x="40" y="248" width="700" height="150" rx="14" fill="#0b1a2b" stroke="#1c3b58"/>
-  <text x="60" y="272" class="bandlbl">Core</text>
-  <g>
-    <rect class="node accent" x="60" y="286" width="196" height="94" rx="10"/><text class="t" x="76" y="316">app.js</text><text class="s" x="76" y="336">orchestrator · state</text><text class="s" x="76" y="354">runs globe actions</text>
-    <rect class="node" x="272" y="286" width="150" height="94" rx="10"/><text class="t" x="288" y="316">globe.js</text><text class="s" x="288" y="336">globe.gl wrapper</text><text class="s" x="288" y="354">fly · arcs · pins</text>
-    <rect class="node" x="438" y="286" width="284" height="94" rx="10"/><text class="t" x="454" y="312">agent/</text>
-    <rect class="node" x="454" y="322" width="122" height="44" rx="8"/><text class="s" x="466" y="349">prompt · protocol</text>
-    <rect class="node" x="588" y="322" width="120" height="44" rx="8"/><text class="s" x="600" y="349">index · transport</text>
-  </g>
+  <!-- Core -->
+  <rect class="band" x="44" y="290" width="724" height="168" rx="16"/>
+  <text x="66" y="318" class="bandlbl">Core</text>
+  <rect class="node accent" x="66" y="334" width="214" height="104" rx="11"/><text class="t" x="84" y="372">app.js</text><text class="s" x="84" y="396">orchestrator · state ·</text><text class="s" x="84" y="416">runs globe actions</text>
+  <rect class="node" x="296" y="334" width="160" height="104" rx="11"/><text class="t" x="314" y="372">globe.js</text><text class="s" x="314" y="396">globe.gl wrapper</text><text class="s" x="314" y="416">fly · arcs · pins</text>
+  <rect class="node" x="472" y="334" width="280" height="104" rx="11"/><text class="t" x="490" y="366">agent/</text>
+  <rect class="node" x="490" y="378" width="118" height="46" rx="9"/><text class="s" x="504" y="406">prompt · protocol</text>
+  <rect class="node" x="620" y="378" width="118" height="46" rx="9"/><text class="s" x="634" y="406">index · transport</text>
 
-  <!-- Data band -->
-  <rect x="40" y="422" width="700" height="128" rx="14" fill="#0b1a2b" stroke="#1c3b58"/>
-  <text x="60" y="446" class="bandlbl">Data · src/js/data</text>
-  <g>
-    <rect class="node" x="60" y="460" width="220" height="72" rx="10"/><text class="t" x="76" y="490">fish/ atlas</text><text class="s" x="76" y="510">pelagic · reef · diadromous…</text>
-    <rect class="node" x="296" y="460" width="200" height="72" rx="10"/><text class="t" x="312" y="490">providers.js</text><text class="s" x="312" y="510">13 AI backends</text>
-    <rect class="node" x="512" y="460" width="210" height="72" rx="10"/><text class="t" x="528" y="490">sources.js</text><text class="s" x="528" y="510">GBIF · OBIS · Wikipedia</text>
-  </g>
+  <!-- Data -->
+  <rect class="band" x="44" y="490" width="724" height="150" rx="16"/>
+  <text x="66" y="518" class="bandlbl">Data · src/js/data</text>
+  <rect class="node" x="66" y="534" width="220" height="88" rx="11"/><text class="t" x="84" y="570">fish/ atlas</text><text class="s" x="84" y="594">pelagic · reef · diadromous…</text>
+  <rect class="node" x="302" y="534" width="200" height="88" rx="11"/><text class="t" x="320" y="570">providers.js</text><text class="s" x="320" y="594">13 AI backends</text>
+  <rect class="node" x="518" y="534" width="234" height="88" rx="11"/><text class="t" x="536" y="570">sources.js</text><text class="s" x="536" y="594">GBIF · OBIS · Wikipedia</text>
 
-  <!-- Platform / backend band -->
-  <rect x="40" y="574" width="700" height="112" rx="14" fill="#0b1a2b" stroke="#1c3b58"/>
-  <text x="60" y="598" class="bandlbl">Platform bridge + Rust backend · src-tauri</text>
-  <g>
-    <rect class="node" x="60" y="612" width="200" height="58" rx="10"/><text class="t" x="76" y="638">platform/</text><text class="s" x="76" y="656">Tauri vs web · keychain</text>
-    <rect class="node accent" x="276" y="612" width="446" height="58" rx="10"/><text class="t" x="292" y="638">Rust: window · usage_log</text><text class="s" x="292" y="656">appends measured tokens → ~/.barracudask/usage.jsonl</text>
-  </g>
+  <!-- Platform + backend -->
+  <rect class="band" x="44" y="672" width="724" height="120" rx="16"/>
+  <text x="66" y="700" class="bandlbl">Platform bridge + Rust backend · src-tauri</text>
+  <rect class="node" x="66" y="716" width="220" height="60" rx="11"/><text class="t" x="84" y="744">platform/</text><text class="s" x="84" y="763" font-size="12">Tauri vs web · keychain</text>
+  <rect class="node accent" x="302" y="716" width="450" height="60" rx="11"/><text class="t" x="320" y="744">Rust: window · usage_log</text><text class="s" x="320" y="763" font-size="12">measured tokens → ~/.barracudask/usage.jsonl</text>
 
-  <!-- External services column -->
-  <rect x="784" y="96" width="216" height="590" rx="14" fill="#0a1826" stroke="#233f5c"/>
-  <text x="804" y="120" class="bandlbl">External</text>
-  <rect class="node" x="804" y="140" width="176" height="86" rx="10"/><text class="t" x="820" y="170">AI providers</text><text class="s" x="820" y="190">Groq · OpenAI · Gemini</text><text class="s" x="820" y="208">Anthropic · … (your key)</text>
-  <rect class="node" x="804" y="244" width="176" height="70" rx="10"/><text class="t" x="820" y="274">Ollama</text><text class="s" x="820" y="294">local · offline model</text>
-  <rect class="node" x="804" y="332" width="176" height="94" rx="10"/><text class="t" x="820" y="362">Species data</text><text class="s" x="820" y="382">GBIF · OBIS</text><text class="s" x="820" y="400">Wikipedia</text>
-  <rect class="node" x="804" y="444" width="176" height="86" rx="10"/><text class="t" x="820" y="474">HashMeterAi</text><text class="s" x="820" y="494">reads usage.jsonl</text><text class="s" x="820" y="512">(measured tokens)</text>
+  <!-- between-band flow chevrons (centered, in the gaps — never cross a label) -->
+  <line x1="406" y1="262" x2="406" y2="284" stroke="#34f5c5" stroke-width="2.4" marker-end="url(#down)"/>
+  <line x1="406" y1="462" x2="406" y2="484" stroke="#34f5c5" stroke-width="2.4" marker-end="url(#down)"/>
+  <line x1="406" y1="644" x2="406" y2="666" stroke="#34f5c5" stroke-width="2.4" marker-end="url(#down)"/>
 
-  <!-- Flows -->
-  <path class="flow" d="M160 206 L160 286"/>
-  <path class="flow" d="M300 206 L300 260 L250 260 L250 286"/>
-  <path class="flow" d="M470 206 L470 286"/>
-  <path class="flow" d="M640 206 L640 250 L560 250 L560 286"/>
-  <path class="flow cy" d="M256 333 L272 333" marker-end="url(#arrowcy)"/>
-  <path class="flow cy" d="M170 460 L170 380" marker-end="url(#arrowcy)"/>
-  <path class="flow" d="M580 460 L580 380"/>
-  <path class="flow" d="M396 380 L396 410 L160 410 L160 612"/>
-  <path class="flow" d="M580 532 L580 560 L360 560 L360 612"/>
-  <!-- to external -->
-  <path class="flow" d="M708 344 L804 344"/>
-  <path class="flow cy" d="M496 496 L560 496 L560 540 L804 540 L804 487" marker-end="url(#arrowcy)"/>
-  <path class="flow" d="M496 344 L520 344 L520 300 L804 300 L804 279"/>
-  <path class="flow" d="M722 641 L804 641 L804 530" />
+  <!-- ============ External column (right) ============ -->
+  <rect x="804" y="108" width="272" height="684" rx="16" fill="#0a1826" stroke="#233f5c"/>
+  <text x="826" y="136" class="bandlbl">The open water</text>
+  <text x="826" y="160" class="s" font-size="12.5">services the app casts out to</text>
+
+  <rect class="node" x="826" y="322" width="228" height="94" rx="11"/><text class="t" x="844" y="356">AI providers</text><text class="s" x="844" y="380">Groq · OpenAI · Gemini…</text><text class="s" x="844" y="400" font-size="12">+ local Ollama (offline)</text>
+  <rect class="node" x="826" y="496" width="228" height="90" rx="11"/><text class="t" x="844" y="530">Species data</text><text class="s" x="844" y="554">GBIF · OBIS</text><text class="s" x="844" y="573" font-size="12">Wikipedia photo + blurb</text>
+  <rect class="node" x="826" y="702" width="228" height="74" rx="11"/><text class="t" x="844" y="734">HashMeterAi</text><text class="s" x="844" y="756" font-size="12">reads usage.jsonl</text>
+
+  <!-- clean horizontal casts to the open water (aligned, no crossings) -->
+  <line x1="768" y1="369" x2="822" y2="369" stroke="#5aa0cf" stroke-width="2.2" marker-end="url(#right)"/>
+  <line x1="768" y1="541" x2="822" y2="541" stroke="#5aa0cf" stroke-width="2.2" marker-end="url(#right)"/>
+  <line x1="768" y1="739" x2="822" y2="739" stroke="#5aa0cf" stroke-width="2.2" marker-end="url(#right)"/>
 </svg>

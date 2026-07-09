@@ -4,7 +4,7 @@
 
 <br/>
 
-**A living fishing atlas on a 3D globe — with an AI fish specialist that flies the earth to show you what it's describing.**
+**A living fishing atlas on a 3D globe — with an AI fish specialist that swims the earth to show you what it's describing.**
 
 [![License](https://img.shields.io/badge/license-Apache--2.0-34f5c5?style=flat-square)](LICENSE)
 [![Platforms](https://img.shields.io/badge/platforms-macOS%20|%20Windows%20|%20Linux%20|%20iOS-38bdf8?style=flat-square)](#run-it-on-every-platform)
@@ -16,45 +16,38 @@
 
 ---
 
-Ask about any fish — what it is, where to catch it, how it migrates — and Barracudask's specialist answers **and** drives the globe: the earth spins over, glowing arcs trace the migration route, and pins mark the catch spots. So you don't just read the answer — you see it.
+Cast a question about any fish — what it is, where to catch it, how far it roams — and Barracudask's specialist answers **and** takes the wheel of the globe: the earth spins over, glowing arcs trace the migration route, and pins drop on the catch spots. You don't just read the answer off a page — you watch it swim.
 
-Built in the HashCortx / HashCerebrum family: **Tauri v2**, **vanilla JS (no build step)**, local-first, your keys stay on your machine.
-
-<div align="center">
-
-<img src=".github/assets/layout.svg" alt="The Barracudask interface: species list, 3D globe, and the fish specialist chat" width="92%" />
-
-</div>
+Built in the HashCortx / HashCerebrum family: **Tauri v2**, **vanilla JS (no build step)**, local-first, your keys never leave your boat.
 
 ## Contents
 
-- [What it does](#what-it-does)
+- [What's in the net](#whats-in-the-net)
 - [How the magic works](#how-the-magic-works)
 - [Run it on every platform](#run-it-on-every-platform)
 - [Give the specialist a brain](#give-the-specialist-a-brain)
 - [Architecture](#architecture)
 - [Project structure](#project-structure)
 - [An honest note on migration routes](#an-honest-note-on-migration-routes)
-- [Roadmap](#roadmap)
 - [Contributing](#contributing)
 - [License & credits](#license--credits)
 
-## What it does
+## What's in the net
 
-- **3D earth** (globe.gl / Three.js) with day (Blue Marble) and night-lights imagery — all bundled, renders fully offline.
-- **Fish specialist agent** — a grounded AI that returns a plain-English answer plus *globe actions* (fly here, draw this route, drop these pins). Powered by your choice of provider, or a local Ollama model.
-- **Curated atlas** — **24** well-known sport and food fish with facts, catch hotspots, and real migration routes (bluefin tuna's Atlantic crossing, the European eel to the Sargasso, salmon runs, cod to Lofoten…), grouped by habitat.
-- **Live lookups** — ask about *any* other species and Barracudask pulls real records from **GBIF** + **OBIS**, a photo and blurb from **Wikipedia**, drops pins where it's actually recorded, and draws an **estimated** seasonal route from those records.
-- **Online *and* offline** — switch in Settings. Offline uses only bundled data + a local model (great out on the water); online adds live databases and cloud AI.
-- **Responsive** — the three-column desktop workspace folds into a full-bleed globe with slide-in drawers on phones and tablets.
+- **3D earth** (globe.gl / Three.js) with day (Blue Marble) and night-lights imagery — all bundled, renders fully offline, no signal required.
+- **Fish specialist agent** — a grounded AI that hands back a plain-English answer plus *globe actions* (swim here, draw this route, drop these pins). Powered by your choice of provider, or a local Ollama model.
+- **Curated atlas** — **24** well-known sport and food fish with facts, catch hotspots, and real migration routes (bluefin tuna's Atlantic crossing, the European eel's run to the Sargasso, salmon homing up their birth rivers, cod to Lofoten…), sorted by the water they swim in.
+- **Live lookups** — ask about *any* other species and Barracudask reels in real records from **GBIF** + **OBIS**, a photo and a blurb from **Wikipedia**, drops pins where it's actually been caught on camera, and sketches an **estimated** seasonal route from those records.
+- **Online *and* offline** — flip the switch in Settings. Offline runs on bundled data + a local model (perfect when you're miles past the last cell tower); online opens up live databases and cloud AI.
+- **Responsive** — the three-column desktop deck folds down to a full-screen globe with slide-in drawers on phones and tablets, so it rides in your pocket too.
 
 ## How the magic works
 
-The agent is told to end every reply with a small JSON block of globe actions. `app.js` parses it, strips it from the visible text, and runs it on the globe — so the words and the earth stay in sync.
+The agent is told to end every reply with a small JSON block of globe actions. `app.js` parses it, strips it from the visible text, and runs it on the globe — so the words and the earth stay hooked together on the same line.
 
 <div align="center">
 
-<img src=".github/assets/action-protocol.svg" alt="The action protocol: the specialist appends a JSON action block that app.js runs on the globe" width="92%" />
+<img src=".github/assets/action-protocol.svg" alt="The action protocol: the specialist appends a JSON action block that app.js runs on the globe" width="96%" />
 
 </div>
 
@@ -64,14 +57,14 @@ The agent is told to end every reply with a small JSON block of globe actions. `
 
 | Action | What it does |
 | --- | --- |
-| `showFish` | Focus a curated species — fly over, draw its route (or catch spots if resident) |
-| `lookup` | Any non-curated fish — fetch live GBIF/OBIS records + a photo, pin and estimate a route |
-| `flyTo` | Move the camera to a place the specialist mentions |
-| `clear` / `home` | Remove routes and pins / return to the spinning earth |
+| `showFish` | Focus a curated species — swim over, draw its route (or catch spots if it stays home) |
+| `lookup` | Any fish not in the atlas — reel in live GBIF/OBIS records + a photo, pin them and estimate a route |
+| `flyTo` | Steer the camera to a place the specialist mentions |
+| `clear` / `home` | Haul in the routes and pins / return to the spinning earth |
 
 ## Run it on every platform
 
-Barracudask is a Tauri v2 desktop app that also targets iOS and Android. You need **Rust** (`cargo`) and **Node** installed.
+Barracudask is a Tauri v2 desktop app that also targets iOS and Android. You need **Rust** (`cargo`) and **Node** rigged up first.
 
 ```bash
 npm install          # one-time: fetches the Tauri CLI
@@ -98,7 +91,7 @@ sudo apt install libwebkit2gtk-4.1-dev build-essential curl wget file \
   libxdo-dev libssl-dev libayatana-appindicator3-dev librsvg2-dev
 ```
 
-**iOS / Android (mobile-ready).** The bundle identifier and the full iOS/Android icon sets are already in the repo, and the Tauri config declares both mobile targets. Scaffold and run the native projects when you have a build environment:
+**iOS / Android (mobile-ready).** The bundle identifier and the full iOS/Android icon sets are already aboard, and the Tauri config declares both mobile targets. Scaffold and run the native projects when you have a build environment:
 
 ```bash
 npm run tauri ios init      # generates the Xcode project (needs Xcode)
@@ -112,24 +105,24 @@ npm run tauri android dev
 
 ### Your keys, your machine
 
-Barracudask is local-first. Provider API keys are stored in the app's local storage, never uploaded and never committed. Live species data comes straight from public databases (GBIF, OBIS, Wikipedia). With no provider set, the app still works in **local mode** from the bundled atlas.
+Barracudask is local-first. Provider API keys are stowed in the app's local storage on your machine — never uploaded, never committed. Live species data comes straight from the public databases (GBIF, OBIS, Wikipedia). With no provider set, the app still works in **local mode** from the bundled atlas, no strings attached.
 
 ## Give the specialist a brain
 
-Open **Settings** and pick one:
+Open **Settings** and pick your bait:
 
-- **A provider key** — Groq, Google Gemini, OpenRouter, Cerebras, SambaNova, Together, Mistral, DeepSeek, OpenAI, Anthropic, Moonshot / Kimi, or NVIDIA NIM. **13 providers**, keys stored locally.
-- **Ollama (offline)** — set the host (default `http://127.0.0.1:11434`) and a model you've pulled. No key, fully private.
+- **A provider key** — Groq, Google Gemini, OpenRouter, Cerebras, SambaNova, Together, Mistral, DeepSeek, OpenAI, Anthropic, Moonshot / Kimi, or NVIDIA NIM. **13 providers**, keys kept local.
+- **Ollama (offline)** — set the host (default `http://127.0.0.1:11434`) and a model you've pulled. No key, fully private, works dead offline.
 
-Adding another provider is a one-entry edit in [`src/js/data/providers.js`](src/js/data/providers.js) plus its host in the CSP — see [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
+Adding another provider is a one-entry cast in [`src/js/data/providers.js`](src/js/data/providers.js) plus its host in the CSP — see [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 
 ## Architecture
 
-Vanilla JS, one global `HR.*` namespace, **no bundler** — the frontend is served straight from `src/`. Code is split into small, single-purpose modules so the atlas and provider roster scale without any file becoming a monolith.
+Vanilla JS, one global `HR.*` namespace, **no bundler** — the frontend is served straight from `src/`. The code is split into small, single-purpose modules so the atlas and the provider roster can grow without any one file swelling into a whale.
 
 <div align="center">
 
-<img src=".github/assets/architecture.svg" alt="Barracudask architecture: presentation, core, data, platform bridge and Rust backend" width="96%" />
+<img src=".github/assets/architecture.svg" alt="Barracudask architecture: presentation, core, data, platform bridge and Rust backend" width="98%" />
 
 </div>
 
@@ -161,24 +154,17 @@ src-tauri/                Rust backend (window, HashMeter usage log)
 
 ## An honest note on migration routes
 
-Fish facts and "where to catch them" are well covered by data. Clean, *tracked* migration routes only exist for a handful of famous species — those are drawn as **documented** routes. For everything else, Barracudask draws an **estimated** route from where the fish actually shows up through the seasons, and labels it clearly as an estimate. It never pretends an estimate is a tracked path.
-
-## Roadmap
-
-- [ ] Ship verified iOS and Android builds
-- [ ] Species comparison view (two fish, side by side on the globe)
-- [ ] Saved trips — pin your own catch spots and seasons
-- [ ] Expand the curated atlas past 24 species, community-contributed
-- [ ] Tide, moon-phase and sea-temperature overlays
+Fish facts and "where to catch them" are well charted by data. Clean, *tracked* migration routes only exist for a handful of famous swimmers — those are drawn as **documented** routes. For everyone else, Barracudask sketches an **estimated** route from where the fish actually turns up through the seasons, and labels it plainly as an estimate. It never dresses up a guess as a tracked path — no red herrings.
 
 ## Contributing
 
-Contributions are welcome. Please read **[CONTRIBUTING.md](CONTRIBUTING.md)** for the workflow and coding conventions, and note the **[Code of Conduct](CODE_OF_CONDUCT.md)**. Found a security issue? See **[SECURITY.md](SECURITY.md)**.
+New hands on deck are welcome. Please read **[CONTRIBUTING.md](CONTRIBUTING.md)** for the workflow and coding conventions, and mind the **[Code of Conduct](CODE_OF_CONDUCT.md)**. Snagged a security issue? See **[SECURITY.md](SECURITY.md)**.
 
 ## License &amp; credits
 
 Released under the **[Apache License 2.0](LICENSE)**.
 
+- **Logo:** the Barracudask barracuda is original artwork, **hand-drawn by the project's author**.
 - Globe rendering: [globe.gl](https://github.com/vasturiano/globe.gl) + [Three.js](https://threejs.org) (MIT).
 - Earth textures: NASA Blue Marble / night lights.
 - Data: [GBIF](https://www.gbif.org), [OBIS](https://obis.org), and [Wikipedia](https://www.wikipedia.org). Please respect each source's terms.

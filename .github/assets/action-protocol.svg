@@ -1,68 +1,66 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="500" viewBox="0 0 1040 500" role="img" aria-label="How the specialist drives the globe: the action protocol">
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="560" viewBox="0 0 1120 560" role="img" aria-label="How the specialist drives the globe: the action protocol">
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#060d16"/><stop offset="1" stop-color="#0a1a2b"/></linearGradient>
-    <linearGradient id="ac" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#34f5c5"/><stop offset="1" stop-color="#38bdf8"/></linearGradient>
     <style>
-      .t  { font: 600 15px -apple-system,'Segoe UI',Helvetica,Arial,sans-serif; fill: #e9f1fb; }
-      .s  { font: 400 12px -apple-system,'Segoe UI',Helvetica,Arial,sans-serif; fill: #93b0cd; }
-      .lbl{ font: 600 11px -apple-system,'Segoe UI',Helvetica,Arial,sans-serif; letter-spacing:.1em; text-transform:uppercase; fill:#5f86ab; }
-      .mono { font: 12px 'SF Mono','Menlo',Consolas,monospace; fill: #bfe9df; }
-      .box { fill: #11263b; stroke: #2a557a; stroke-width: 1.3; }
-      .box.cy { stroke: #34f5c5; }
-      .arw { stroke: url(#ac); stroke-width: 2.4; fill: none; marker-end: url(#a); }
+      .t  { font: 700 16px -apple-system,'Segoe UI',Helvetica,Arial,sans-serif; fill: #eef6ff; }
+      .s  { font: 400 14px -apple-system,'Segoe UI',Helvetica,Arial,sans-serif; fill: #9fbdd8; }
+      .lbl{ font: 700 12.5px -apple-system,'Segoe UI',Helvetica,Arial,sans-serif; letter-spacing:.12em; text-transform:uppercase; fill:#6f9bc0; }
+      .mono { font: 14px 'SF Mono','Menlo',Consolas,monospace; fill: #bfe9df; }
+      .box { fill: #11263b; stroke: #2a557a; stroke-width: 1.4; }
+      .box.cy { stroke: #34f5c5; stroke-width: 1.8; }
     </style>
-    <marker id="a" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#38bdf8"/></marker>
+    <marker id="fl" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="8.5" markerHeight="8.5" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#38bdf8"/></marker>
   </defs>
 
-  <rect width="1040" height="500" fill="url(#bg)"/>
-  <text x="40" y="48" font-family="Georgia, serif" font-size="26" font-weight="600" fill="#eef6ff">How the words and the earth stay in sync</text>
-  <text x="40" y="72" class="s">Every reply ends with a small JSON block of globe actions. app.js strips it from the text and runs it.</text>
+  <rect width="1120" height="560" fill="url(#bg)"/>
+  <text x="48" y="52" font-family="Georgia, serif" font-size="30" font-weight="600" fill="#eef6ff">How the words and the earth stay in sync</text>
+  <text x="48" y="82" class="s" font-size="15">Every reply ends with a small JSON block of globe actions. app.js strips it from the text and runs it.</text>
 
-  <!-- Step 1: user -->
-  <rect class="box" x="40" y="112" width="196" height="96" rx="12"/>
-  <text class="lbl" x="58" y="138">You ask</text>
-  <text class="t" x="58" y="164">“Where do bluefin</text>
-  <text class="t" x="58" y="184">tuna migrate?”</text>
+  <!-- Step 1: you -->
+  <rect class="box" x="48" y="116" width="228" height="104" rx="13"/>
+  <text class="lbl" x="68" y="146">You ask</text>
+  <text class="t" x="68" y="176">“Where do bluefin</text>
+  <text class="t" x="68" y="200">tuna migrate?”</text>
 
   <!-- Step 2: specialist -->
-  <rect class="box cy" x="284" y="112" width="220" height="96" rx="12"/>
-  <text class="lbl" x="302" y="138">Fish specialist</text>
-  <text class="s" x="302" y="162">Warm, plain-English</text>
-  <text class="s" x="302" y="182">answer + action block</text>
+  <rect class="box cy" x="320" y="116" width="248" height="104" rx="13"/>
+  <text class="lbl" x="340" y="146">Fish specialist</text>
+  <text class="s" x="340" y="174">Warm, plain-English</text>
+  <text class="s" x="340" y="196">answer + action block</text>
 
-  <!-- Step 3: JSON -->
-  <rect class="box" x="552" y="100" width="448" height="120" rx="12"/>
-  <text class="lbl" x="570" y="126">Trailing action block</text>
-  <rect x="570" y="136" width="412" height="70" rx="8" fill="#0a1622" stroke="#1d354e"/>
-  <text class="mono" x="584" y="160">{ "actions": [</text>
-  <text class="mono" x="584" y="180">&#160;&#160;{ "type": "showFish",</text>
-  <text class="mono" x="584" y="198">&#160;&#160;&#160;&#160;"id": "atlantic-bluefin-tuna" } ] }</text>
+  <!-- Step 3: JSON block -->
+  <rect class="box" x="612" y="104" width="460" height="132" rx="13"/>
+  <text class="lbl" x="632" y="134">Trailing action block</text>
+  <rect x="632" y="146" width="420" height="76" rx="9" fill="#0a1622" stroke="#1d354e"/>
+  <text class="mono" x="648" y="172">{ "actions": [</text>
+  <text class="mono" x="648" y="194">&#160;&#160;{ "type": "showFish",</text>
+  <text class="mono" x="648" y="214">&#160;&#160;&#160;&#160;"id": "atlantic-bluefin-tuna" } ] }</text>
 
-  <!-- Step 4: parser -->
-  <rect class="box" x="284" y="290" width="220" height="96" rx="12"/>
-  <text class="lbl" x="302" y="316">app.js</text>
-  <text class="s" x="302" y="340">Parses the block,</text>
-  <text class="s" x="302" y="360">hides it, runs actions</text>
+  <!-- Step 4: app.js -->
+  <rect class="box" x="320" y="330" width="248" height="104" rx="13"/>
+  <text class="lbl" x="340" y="360">app.js</text>
+  <text class="s" x="340" y="388">Parses the block,</text>
+  <text class="s" x="340" y="410">hides it, runs the actions</text>
 
   <!-- Step 5: globe -->
-  <rect class="box cy" x="552" y="278" width="448" height="120" rx="12"/>
-  <text class="lbl" x="570" y="304">Globe responds</text>
-  <text class="s" x="570" y="330">Flies over the Atlantic · draws the migration</text>
-  <text class="s" x="570" y="350">arc · drops catch-spot pins — so you see it,</text>
-  <text class="s" x="570" y="370">not just read it.</text>
+  <rect class="box cy" x="612" y="318" width="460" height="132" rx="13"/>
+  <text class="lbl" x="632" y="348">Globe responds</text>
+  <text class="s" x="632" y="378">Flies over the Atlantic · draws the migration arc ·</text>
+  <text class="s" x="632" y="402">drops catch-spot pins — so you see it swim,</text>
+  <text class="s" x="632" y="426">not just read about it.</text>
 
-  <!-- flows -->
-  <path class="arw" d="M236 160 L280 160"/>
-  <path class="arw" d="M504 160 L548 160"/>
-  <path class="arw" d="M776 220 L776 250 L394 250 L394 286"/>
-  <path class="arw" d="M504 338 L548 338"/>
+  <!-- flows (clean, in the gaps) -->
+  <line x1="276" y1="168" x2="314" y2="168" stroke="#38bdf8" stroke-width="2.6" marker-end="url(#fl)"/>
+  <line x1="568" y1="168" x2="606" y2="168" stroke="#38bdf8" stroke-width="2.6" marker-end="url(#fl)"/>
+  <path d="M842 236 L842 276 L444 276 L444 324" fill="none" stroke="#38bdf8" stroke-width="2.6" marker-end="url(#fl)"/>
+  <line x1="568" y1="382" x2="606" y2="382" stroke="#38bdf8" stroke-width="2.6" marker-end="url(#fl)"/>
 
-  <!-- action vocabulary footer -->
-  <text x="40" y="440" class="lbl">Action vocabulary</text>
-  <g class="mono" fill="#9fc4dd">
-    <text x="40" y="466">showFish</text><text x="150" y="466" fill="#6f93b3">focus a curated species</text>
-    <text x="360" y="466">lookup</text><text x="450" y="466" fill="#6f93b3">live GBIF/OBIS record</text>
-    <text x="660" y="466">flyTo</text><text x="740" y="466" fill="#6f93b3">move the camera</text>
-    <text x="890" y="466">clear</text><text x="960" y="466" fill="#6f93b3">reset</text>
+  <!-- action vocabulary -->
+  <text x="48" y="498" class="lbl">The action vocabulary</text>
+  <g class="mono" font-size="14.5">
+    <text x="48" y="528" fill="#9fc4dd">showFish</text><text x="168" y="528" fill="#6f93b3">focus a curated species</text>
+    <text x="392" y="528" fill="#9fc4dd">lookup</text><text x="492" y="528" fill="#6f93b3">live GBIF/OBIS record</text>
+    <text x="712" y="528" fill="#9fc4dd">flyTo</text><text x="800" y="528" fill="#6f93b3">move the camera</text>
+    <text x="984" y="528" fill="#9fc4dd">clear</text><text x="1058" y="528" fill="#6f93b3">reset</text>
   </g>
 </svg>
