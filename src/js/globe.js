@@ -80,12 +80,12 @@ HR.globe = (function () {
       .arcEndLat((d) => d.endLat).arcEndLng((d) => d.endLng)
       .arcColor((d) => d.color)
       .arcStroke((d) => d.stroke || 0.6)
+      .arcAltitude((d) => d.altitude)
       .arcDashLength((d) => d.dashLength || 0.5)
       .arcDashGap((d) => d.dashGap || 0.25)
       .arcDashInitialGap((d) => d.i || 0)
-      .arcDashAnimateTime((d) => d.speed || 3500)
-      .arcAltitudeAutoScale((d) => d.arc || 0.4)
-      .arcsTransitionDuration(900);
+      .arcDashAnimateTime((d) => d.speed || 0)
+      .arcsTransitionDuration(700);
 
     world
       .labelLat((d) => d.lat).labelLng((d) => d.lng)
@@ -104,13 +104,16 @@ HR.globe = (function () {
       .pointsMerge(true)
       .pointsTransitionDuration(500);
 
-    // Sonar rings for catch spots — a fishing-sounder pulse.
+    // Sonar rings — layered fishing-sounder pulses (a soft fade-out).
     world
       .ringLat((d) => d.lat).ringLng((d) => d.lng)
-      .ringColor(() => (t) => `rgba(255,122,89,${1 - t})`)
+      .ringColor((d) => {
+        const [r, g, b] = d.col || [255, 122, 89];
+        return (t) => `rgba(${r},${g},${b},${(1 - t) * (d.a || 0.85)})`;
+      })
       .ringMaxRadius((d) => d.maxR || 4)
-      .ringPropagationSpeed(2.4)
-      .ringRepeatPeriod((d) => d.period || 1300);
+      .ringPropagationSpeed(2.1)
+      .ringRepeatPeriod((d) => d.period || 1500);
 
     const c = world.controls();
     c.autoRotate = true;
@@ -140,21 +143,49 @@ HR.globe = (function () {
     if (world) world.pointOfView({ lat, lng, altitude }, ms);
   }
 
+  function gcKm(la1, lo1, la2, lo2) {
+    const R = 6371, t = Math.PI / 180;
+    const dLa = (la2 - la1) * t, dLo = (lo2 - lo1) * t;
+    const a = Math.sin(dLa / 2) ** 2 +
+      Math.cos(la1 * t) * Math.cos(la2 * t) * Math.sin(dLo / 2) ** 2;
+    return 2 * R * Math.asin(Math.sqrt(a));
+  }
+
+  // Each segment becomes two arcs: a soft translucent "halo" tube for
+  // glow, and a bright, dashed, flowing "core" on top. Longer ocean
+  // crossings lift higher off the surface for a sense of distance.
   function routeToArcs(route, confidence) {
-    const grad = confidence === "estimated" ? COLOR.estimated : COLOR.known;
+    const est = confidence === "estimated";
+    const core = est ? COLOR.estimated : COLOR.known;
+    const halo = est ? "rgba(247,185,85,0.18)" : "rgba(52,245,197,0.20)";
     const arcs = [];
     for (let i = 0; i < route.length - 1; i++) {
-      arcs.push({
-        startLat: route[i].lat, startLng: route[i].lng,
-        endLat: route[i + 1].lat, endLng: route[i + 1].lng,
-        color: grad,
-        stroke: confidence === "estimated" ? 0.45 : 0.7,
-        dashLength: confidence === "estimated" ? 0.35 : 0.55,
-        dashGap: confidence === "estimated" ? 0.45 : 0.2,
-        speed: 3000, arc: 0.45, i: i * 0.12,
-      });
+      const a = route[i], b = route[i + 1];
+      const len = gcKm(a.lat, a.lng, b.lat, b.lng);
+      const altitude = Math.max(0.12, Math.min(0.6, (len / 20000) * 0.6 + 0.08));
+      const base = { startLat: a.lat, startLng: a.lng, endLat: b.lat, endLng: b.lng, altitude };
+      // halo: solid, soft, static
+      arcs.push(Object.assign({}, base, {
+        color: halo, stroke: est ? 1.7 : 2.1, dashLength: 1, dashGap: 0, speed: 0, i: 0,
+      }));
+      // core: bright, dashed, animated flow (staggered per segment)
+      arcs.push(Object.assign({}, base, {
+        color: core, stroke: est ? 0.42 : 0.6,
+        dashLength: est ? 0.3 : 0.42, dashGap: est ? 0.5 : 0.22,
+        speed: 2600, i: i * 0.14,
+      }));
     }
     return arcs;
+  }
+
+  // Two layered sonar rings per catch spot, gently out of phase.
+  function ringsFor(spots, col) {
+    const out = [];
+    (spots || []).forEach((h) => {
+      out.push({ lat: h.lat, lng: h.lng, maxR: 4.6, period: 1700, col, a: 0.8 });
+      out.push({ lat: h.lat, lng: h.lng, maxR: 2.7, period: 1150, col, a: 0.55 });
+    });
+    return out;
   }
 
   function centreOf(points) {
@@ -199,7 +230,7 @@ HR.globe = (function () {
     }));
     const hs = hotspots.map((h) => ({ lat: h.lat, lng: h.lng, name: h.name, size: 1.0, dot: 0.48, color: COLOR.hotspot }));
     world.labelsData([...hs, ...wp]);
-    world.ringsData(hotspots.map((h) => ({ lat: h.lat, lng: h.lng, maxR: 4, period: 1300 })));
+    world.ringsData(ringsFor(hotspots, [255, 122, 89]));
 
     const frame = (route && route.length ? route : hotspots).slice();
     const ctr = centreOf(frame);
@@ -213,7 +244,7 @@ HR.globe = (function () {
     world.controls().autoRotate = false;
     world.arcsData([]);
     world.labelsData((hotspots || []).map((h) => ({ lat: h.lat, lng: h.lng, name: h.name, size: 1.0, dot: 0.48, color: COLOR.hotspot })));
-    world.ringsData((hotspots || []).map((h) => ({ lat: h.lat, lng: h.lng, maxR: 5, period: 1200 })));
+    world.ringsData(ringsFor(hotspots, [255, 122, 89]));
     const ctr = centreOf(hotspots);
     flyTo(ctr.lat, ctr.lng, spreadAltitude(hotspots), 1500);
     return ctr;
@@ -221,7 +252,15 @@ HR.globe = (function () {
 
   function showOccurrences(points) {
     if (!world) return;
-    world.pointsData((points || []).map((p) => ({ lat: p.lat, lng: p.lng, color: COLOR.occurrence, r: 0.16, alt: 0.006 })));
+    world.pointsData((points || []).map((p) => ({ lat: p.lat, lng: p.lng, color: COLOR.occurrence, r: 0.15, alt: 0.006 })));
+    // a gentle cyan pulse over where the records cluster
+    if (points && points.length) {
+      const c = centreOf(points);
+      world.ringsData([
+        { lat: c.lat, lng: c.lng, maxR: 6.5, period: 2200, col: [103, 232, 249], a: 0.5 },
+        { lat: c.lat, lng: c.lng, maxR: 3.6, period: 1500, col: [103, 232, 249], a: 0.4 },
+      ]);
+    } else world.ringsData([]);
   }
 
   function clear() {

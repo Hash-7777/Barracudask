@@ -16,6 +16,16 @@ All notable changes to this project are documented here. The format is based on
 - Premium README with hand-built SVG art (hero banner, architecture and action-protocol
   diagrams) and full contributor docs: `docs/ARCHITECTURE.md`,
   `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`, issue/PR templates, and CI.
+- Land/water awareness (`js/geo.js` + a compact bundled land mask): marine and sea-run
+  species now have their catch spots and migration waypoints snapped off any land they
+  landed on and into the nearest water, while pure freshwater residents are left in their
+  lakes and rivers. Live GBIF/OBIS records that spilled onto a coastline are pulled back
+  into the sea.
+
+### Changed
+- Premium globe rendering: migration routes are now layered glowing arcs (a soft halo plus
+  a bright animated flow) that lift higher over long ocean crossings, and catch spots pulse
+  with layered sonar rings, with a gentle cyan pulse over clusters of live records.
 
 ### Changed
 - Split the 939-line `data/fish.js` into a `data/fish/` package by habitat (pelagic,

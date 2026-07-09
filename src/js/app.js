@@ -133,16 +133,26 @@ HR.app = (function () {
   }
 
   // ── Selecting / looking up fish ────────────────────────────────
+  // A fish belongs in the water unless it's a pure freshwater resident
+  // (lake/river species that legitimately sit inland). Marine and
+  // sea-run species get their markers snapped off any land they landed on.
+  function isMarine(fish) {
+    return !(fish.water === "freshwater" && !fish.migration.migratory);
+  }
+
   function selectFish(id) {
     const fish = HR.fishById(id) || HR.findFish(id);
     if (!fish) return lookupSpecies(id);
     HR.catalog.highlight(fish.id);
     renderFishInfo(fish);
     HR.globe.clear();
+    const marine = isMarine(fish);
+    const hotspots = marine ? HR.geo.snapPoints(fish.hotspots, 350) : fish.hotspots;
     const m = fish.migration;
-    if (m.migratory && m.route && m.route.length > 1)
-      HR.globe.drawRoute(m.route, m.confidence, { hotspots: fish.hotspots });
-    else HR.globe.showHotspots(fish.hotspots);
+    if (m.migratory && m.route && m.route.length > 1) {
+      const route = marine ? HR.geo.snapPoints(m.route, 350) : m.route;
+      HR.globe.drawRoute(route, m.confidence, { hotspots });
+    } else HR.globe.showHotspots(hotspots);
   }
 
   async function lookupSpecies(name) {
@@ -162,10 +172,14 @@ HR.app = (function () {
     }
     renderLiveInfo(p);
     HR.globe.clear();
-    HR.globe.showOccurrences(p.occurrences);
-    if (p.estimatedMigration) HR.globe.drawRoute(p.estimatedMigration.route, "estimated");
-    else if (p.occurrences.length) {
-      const c = meanPos(p.occurrences);
+    // Gently pull coastal-spillover records back into the water; records
+    // deep inland (freshwater lakes) are far from any sea and stay put.
+    const occ = HR.geo.snapPoints(p.occurrences, 70);
+    HR.globe.showOccurrences(occ);
+    if (p.estimatedMigration)
+      HR.globe.drawRoute(HR.geo.snapPoints(p.estimatedMigration.route, 120), "estimated");
+    else if (occ.length) {
+      const c = meanPos(occ);
       HR.globe.flyTo(c.lat, c.lng, 2.2, 1500);
     }
   }
