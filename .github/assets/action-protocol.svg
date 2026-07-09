@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="500" viewBox="0 0 1040 500" role="img" aria-label="How the specialist drives the globe: the action protocol">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#060d16"/><stop offset="1" stop-color="#0a1a2b"/></linearGradient>
+    <linearGradient id="ac" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#34f5c5"/><stop offset="1" stop-color="#38bdf8"/></linearGradient>
+    <style>
+      .t  { font: 600 15px -apple-system,'Segoe UI',Helvetica,Arial,sans-serif; fill: #e9f1fb; }
+      .s  { font: 400 12px -apple-system,'Segoe UI',Helvetica,Arial,sans-serif; fill: #93b0cd; }
+      .lbl{ font: 600 11px -apple-system,'Segoe UI',Helvetica,Arial,sans-serif; letter-spacing:.1em; text-transform:uppercase; fill:#5f86ab; }
+      .mono { font: 12px 'SF Mono','Menlo',Consolas,monospace; fill: #bfe9df; }
+      .box { fill: #11263b; stroke: #2a557a; stroke-width: 1.3; }
+      .box.cy { stroke: #34f5c5; }
+      .arw { stroke: url(#ac); stroke-width: 2.4; fill: none; marker-end: url(#a); }
+    </style>
+    <marker id="a" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#38bdf8"/></marker>
+  </defs>
+
+  <rect width="1040" height="500" fill="url(#bg)"/>
+  <text x="40" y="48" font-family="Georgia, serif" font-size="26" font-weight="600" fill="#eef6ff">How the words and the earth stay in sync</text>
+  <text x="40" y="72" class="s">Every reply ends with a small JSON block of globe actions. app.js strips it from the text and runs it.</text>
+
+  <!-- Step 1: user -->
+  <rect class="box" x="40" y="112" width="196" height="96" rx="12"/>
+  <text class="lbl" x="58" y="138">You ask</text>
+  <text class="t" x="58" y="164">“Where do bluefin</text>
+  <text class="t" x="58" y="184">tuna migrate?”</text>
+
+  <!-- Step 2: specialist -->
+  <rect class="box cy" x="284" y="112" width="220" height="96" rx="12"/>
+  <text class="lbl" x="302" y="138">Fish specialist</text>
+  <text class="s" x="302" y="162">Warm, plain-English</text>
+  <text class="s" x="302" y="182">answer + action block</text>
+
+  <!-- Step 3: JSON -->
+  <rect class="box" x="552" y="100" width="448" height="120" rx="12"/>
+  <text class="lbl" x="570" y="126">Trailing action block</text>
+  <rect x="570" y="136" width="412" height="70" rx="8" fill="#0a1622" stroke="#1d354e"/>
+  <text class="mono" x="584" y="160">{ "actions": [</text>
+  <text class="mono" x="584" y="180">&#160;&#160;{ "type": "showFish",</text>
+  <text class="mono" x="584" y="198">&#160;&#160;&#160;&#160;"id": "atlantic-bluefin-tuna" } ] }</text>
+
+  <!-- Step 4: parser -->
+  <rect class="box" x="284" y="290" width="220" height="96" rx="12"/>
+  <text class="lbl" x="302" y="316">app.js</text>
+  <text class="s" x="302" y="340">Parses the block,</text>
+  <text class="s" x="302" y="360">hides it, runs actions</text>
+
+  <!-- Step 5: globe -->
+  <rect class="box cy" x="552" y="278" width="448" height="120" rx="12"/>
+  <text class="lbl" x="570" y="304">Globe responds</text>
+  <text class="s" x="570" y="330">Flies over the Atlantic · draws the migration</text>
+  <text class="s" x="570" y="350">arc · drops catch-spot pins — so you see it,</text>
+  <text class="s" x="570" y="370">not just read it.</text>
+
+  <!-- flows -->
+  <path class="arw" d="M236 160 L280 160"/>
+  <path class="arw" d="M504 160 L548 160"/>
+  <path class="arw" d="M776 220 L776 250 L394 250 L394 286"/>
+  <path class="arw" d="M504 338 L548 338"/>
+
+  <!-- action vocabulary footer -->
+  <text x="40" y="440" class="lbl">Action vocabulary</text>
+  <g class="mono" fill="#9fc4dd">
+    <text x="40" y="466">showFish</text><text x="150" y="466" fill="#6f93b3">focus a curated species</text>
+    <text x="360" y="466">lookup</text><text x="450" y="466" fill="#6f93b3">live GBIF/OBIS record</text>
+    <text x="660" y="466">flyTo</text><text x="740" y="466" fill="#6f93b3">move the camera</text>
+    <text x="890" y="466">clear</text><text x="960" y="466" fill="#6f93b3">reset</text>
+  </g>
+</svg>

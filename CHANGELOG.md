@@ -1,0 +1,33 @@
+# Changelog
+
+All notable changes to this project are documented here. The format is based on
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to
+[Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+### Added
+- Real Barracudask logo wired through the app UI, the splash, and the full app-icon set
+  (desktop `.icns` / `.ico` / PNGs plus iOS and Android launcher icons).
+- Responsive layout: below 860px the three-column workspace becomes a full-bleed globe with
+  slide-in species and chat drawers, with iOS safe-area insets.
+- iOS and Android bundle targets declared in the Tauri config (mobile-ready).
+- Premium README with hand-built SVG art (hero banner, UI mockup, architecture and
+  action-protocol diagrams) and full contributor docs: `docs/ARCHITECTURE.md`,
+  `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`, issue/PR templates, and CI.
+
+### Changed
+- Split the 939-line `data/fish.js` into a `data/fish/` package by habitat (pelagic,
+  reef-demersal, diadromous, freshwater) plus a `registry.js` of lookups. The catalog now
+  browses fish grouped by habitat.
+- Extracted the AI provider registry into `data/providers.js` and split the agent into
+  `agent/prompt.js` (system prompt + globe-action protocol) and `agent/index.js` (provider
+  transport). `HR.agent`'s public surface is unchanged.
+
+## [0.1.0]
+
+### Added
+- Initial Barracudask build: a 3D fishing atlas on a globe.gl earth, an AI fish specialist
+  that drives the globe via a JSON action protocol, 24 curated species with documented and
+  estimated migration routes, live GBIF/OBIS/Wikipedia lookups, 13 AI providers plus local
+  Ollama, and an offline mode with bundled 8K earth textures.

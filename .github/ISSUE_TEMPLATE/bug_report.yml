@@ -1,0 +1,59 @@
+name: Bug report
+description: Something in Barracudask isn't working as expected
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: Thanks for taking the time to report a bug. Please do not include any API keys or secrets.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: A clear description of the bug, and what you expected instead.
+      placeholder: When I ask about X, the globe does Y instead of Z.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open Barracudask
+        2. Ask "..."
+        3. See ...
+    validations:
+      required: true
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Platform
+      options:
+        - macOS
+        - Windows
+        - Linux
+        - iOS
+        - Android
+    validations:
+      required: true
+  - type: dropdown
+    id: mode
+    attributes:
+      label: Mode
+      description: Were you online with a provider, or offline with Ollama / local mode?
+      options:
+        - Online (cloud provider)
+        - Offline (Ollama)
+        - Local mode (no provider)
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version or commit
+      placeholder: 0.1.0 or a commit hash
+  - type: textarea
+    id: logs
+    attributes:
+      label: Console output
+      description: Any errors from the web inspector or terminal (redact anything sensitive).
+      render: shell
