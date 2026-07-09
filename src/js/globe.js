@@ -24,11 +24,11 @@ HR.globe = (function () {
   };
 
   const COLOR = {
-    known: ["#22d3ee", "#5eead4"],
-    estimated: ["#f7b955", "#f59e0b"],
+    known: ["#7bffe6", "#35ccff"],
+    estimated: ["#ffd257", "#ff9a2e"],
     hotspot: "#ff7a59",
     occurrence: "#67e8f9",
-    label: "rgba(226,244,255,0.92)",
+    label: "rgba(230,246,255,0.95)",
   };
 
   let world = null;
@@ -157,22 +157,26 @@ HR.globe = (function () {
   function routeToArcs(route, confidence) {
     const est = confidence === "estimated";
     const core = est ? COLOR.estimated : COLOR.known;
-    const halo = est ? "rgba(247,185,85,0.18)" : "rgba(52,245,197,0.20)";
+    // A saturated, clearly-coloured glow tube — reads on the bright day
+    // map as well as the night map, never as muddy grey.
+    const halo = est ? "rgba(255,178,60,0.55)" : "rgba(70,255,224,0.55)";
     const arcs = [];
     for (let i = 0; i < route.length - 1; i++) {
       const a = route[i], b = route[i + 1];
       const len = gcKm(a.lat, a.lng, b.lat, b.lng);
-      const altitude = Math.max(0.12, Math.min(0.6, (len / 20000) * 0.6 + 0.08));
+      // lift higher over long crossings so the arc rides against dark
+      // space/atmosphere, not against bright land — big contrast win.
+      const altitude = Math.max(0.16, Math.min(0.78, (len / 18000) * 0.72 + 0.14));
       const base = { startLat: a.lat, startLng: a.lng, endLat: b.lat, endLng: b.lng, altitude };
-      // halo: solid, soft, static
+      // halo: wide, saturated, static glow
       arcs.push(Object.assign({}, base, {
-        color: halo, stroke: est ? 1.7 : 2.1, dashLength: 1, dashGap: 0, speed: 0, i: 0,
+        color: halo, stroke: est ? 2.9 : 3.4, dashLength: 1, dashGap: 0, speed: 0, i: 0,
       }));
       // core: bright, dashed, animated flow (staggered per segment)
       arcs.push(Object.assign({}, base, {
-        color: core, stroke: est ? 0.42 : 0.6,
-        dashLength: est ? 0.3 : 0.42, dashGap: est ? 0.5 : 0.22,
-        speed: 2600, i: i * 0.14,
+        color: core, stroke: est ? 0.85 : 1.05,
+        dashLength: est ? 0.28 : 0.5, dashGap: est ? 0.5 : 0.16,
+        speed: 2200, i: i * 0.12,
       }));
     }
     return arcs;
@@ -222,11 +226,12 @@ HR.globe = (function () {
 
     world.arcsData(route && route.length > 1 ? routeToArcs(route, confidence) : []);
 
+    const est = confidence === "estimated";
     const wp = (route || []).map((p) => ({
       lat: p.lat, lng: p.lng,
       name: p.month ? `${p.name} · ${p.month}` : p.name,
-      size: 0.82, dot: 0.3,
-      color: confidence === "estimated" ? "#ffd9a0" : "#bff6ff",
+      size: est ? 0.58 : 0.82, dot: est ? 0.24 : 0.3,
+      color: est ? "#ffd9a0" : "#bff6ff",
     }));
     const hs = hotspots.map((h) => ({ lat: h.lat, lng: h.lng, name: h.name, size: 1.0, dot: 0.48, color: COLOR.hotspot }));
     world.labelsData([...hs, ...wp]);

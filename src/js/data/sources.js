@@ -216,7 +216,7 @@ HR.sources = (function () {
       // Mean position (simple centroid; fine for illustrative routes).
       const lat = pts.reduce((a, b) => a + b.lat, 0) / pts.length;
       const lng = pts.reduce((a, b) => a + b.lng, 0) / pts.length;
-      route.push({ name: `${MONTHS[m]} centre`, lat, lng, month: MONTHS[m] });
+      route.push({ name: MONTHS[m], lat, lng, month: null });
     }
     if (route.length < 3) return null;
     return {

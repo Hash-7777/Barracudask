@@ -23,9 +23,15 @@ All notable changes to this project are documented here. The format is based on
   into the sea.
 
 ### Changed
-- Premium globe rendering: migration routes are now layered glowing arcs (a soft halo plus
-  a bright animated flow) that lift higher over long ocean crossings, and catch spots pulse
-  with layered sonar rings, with a gentle cyan pulse over clusters of live records.
+- Premium globe rendering: migration routes are now layered glowing arcs (a saturated glow
+  halo plus a bright animated flow) that lift higher over long ocean crossings so they read
+  clearly against the bright day map, and catch spots pulse with layered sonar rings, with a
+  gentle cyan pulse over clusters of live records.
+- Live lookups now augment the atlas instead of contradicting it: for a species that is in
+  the curated set, the clean documented route is drawn with the live records on top, rather
+  than replacing it with a noisier estimate. Estimated routes for other species are drawn
+  only when every waypoint sits in the water and the path reads as a regional migration
+  (not a global scatter of records averaging onto a continent).
 
 ### Changed
 - Split the 939-line `data/fish.js` into a `data/fish/` package by habitat (pelagic,

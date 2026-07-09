@@ -155,6 +155,21 @@ HR.app = (function () {
     } else HR.globe.showHotspots(hotspots);
   }
 
+  // Keep only route points that sit on water (after snapping); drop the rest.
+  const waterOnly = (pts) => (pts || []).filter((p) => HR.geo.isWater(p.lat, p.lng));
+
+  // A "route" that spans most of the planet is scattered noise, not a
+  // migration — averaged global records land all over the map.
+  function plausibleRoute(pts) {
+    if (!pts || pts.length < 3) return false;
+    let a = 90, b = -90, c = 180, d = -180;
+    for (const p of pts) {
+      a = Math.min(a, p.lat); b = Math.max(b, p.lat);
+      c = Math.min(c, p.lng); d = Math.max(d, p.lng);
+    }
+    return b - a < 90 && d - c < 140;
+  }
+
   async function lookupSpecies(name) {
     if (!HR.sources.online()) {
       fillDetail(`<div class="info-head"><h2>${cap(name)}</h2></div>
@@ -172,13 +187,30 @@ HR.app = (function () {
     }
     renderLiveInfo(p);
     HR.globe.clear();
-    // Gently pull coastal-spillover records back into the water; records
-    // deep inland (freshwater lakes) are far from any sea and stay put.
-    const occ = HR.geo.snapPoints(p.occurrences, 70);
+
+    // Live records → pins, pulled off any coastline they overshot.
+    const occ = HR.geo.snapPoints(p.occurrences, 200);
     HR.globe.showOccurrences(occ);
-    if (p.estimatedMigration)
-      HR.globe.drawRoute(HR.geo.snapPoints(p.estimatedMigration.route, 120), "estimated");
-    else if (occ.length) {
+
+    // If this species is in our curated atlas, show its clean, documented
+    // route and let the live records sit on top — live data augments the
+    // atlas, it never replaces it with a noisier guess.
+    const cur = HR.fishById(name) || HR.findFish(name) || HR.findFish(p.scientific);
+    if (cur && cur.migration.migratory && cur.migration.route && cur.migration.route.length > 1) {
+      const marine = isMarine(cur);
+      const route = marine ? HR.geo.snapPoints(cur.migration.route, 350) : cur.migration.route;
+      const hotspots = marine ? HR.geo.snapPoints(cur.hotspots, 350) : cur.hotspots;
+      HR.globe.drawRoute(route, cur.migration.confidence, { hotspots });
+      return; // pins (points layer) stay visible above the route
+    }
+
+    // Non-curated: draw the estimated route only if every waypoint sits in
+    // the water and it reads like a regional migration, not a global scatter.
+    if (p.estimatedMigration) {
+      const snapped = waterOnly(HR.geo.snapPoints(p.estimatedMigration.route, 700));
+      if (plausibleRoute(snapped)) { HR.globe.drawRoute(snapped, "estimated"); return; }
+    }
+    if (occ.length) {
       const c = meanPos(occ);
       HR.globe.flyTo(c.lat, c.lng, 2.2, 1500);
     }
