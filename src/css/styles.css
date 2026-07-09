@@ -43,6 +43,7 @@ button { font-family: inherit; color: inherit; }
 #intro {
   position: fixed; inset: 0; z-index: 60; cursor: pointer; display: grid; place-items: center;
   background: radial-gradient(900px 720px at 50% 42%, #0d2c47 0%, #03060c 72%);
+  user-select: none; -webkit-user-select: none;
 }
 .intro-inner { text-align: center; opacity: 0; } /* revealed by main.js once the font is ready */
 .intro-orb { position: relative; width: 200px; height: 168px; margin: 0 auto 18px; display: grid; place-items: center; }

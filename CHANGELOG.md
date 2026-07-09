@@ -13,7 +13,11 @@ All notable changes to this project are documented here. The format is based on
   reads clearly at small sizes.
 - The intro splash no longer auto-opens — it waits for a click / Enter / Space — and holds
   its title hidden until the display font has loaded, so it no longer flickers between two
-  fonts.
+  fonts. Its contents are unselectable, and the window can be dragged from the splash just
+  like from the top bar.
+- Window size is now remembered in logical (scale-independent) pixels, fixing the window
+  re-opening tiny after last being used on a second screen with a different display scale;
+  the desktop minimum size was also restored to a sane floor so it can never open cramped.
 - Responsive layout: below 860px the three-column workspace becomes a full-bleed globe with
   slide-in species and chat drawers, with iOS safe-area insets.
 - iOS and Android bundle targets declared in the Tauri config (mobile-ready).

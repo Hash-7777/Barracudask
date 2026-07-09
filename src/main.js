@@ -25,16 +25,28 @@
     const finite = (v) => Number.isFinite(Number(v));
     const show = async () => { try { await invoke("plugin:window|show"); } catch {} };
 
+    // Scale factor of the window's current monitor (2 on Retina, 1 on a
+    // standard external display). Used to convert the physical size Tauri
+    // reports into scale-independent LOGICAL pixels.
+    const dpr = () => window.devicePixelRatio || 1;
+
     try {
-      const size = read("hr_win_size");
+      // Restore SIZE in logical pixels so the window is the same visual size
+      // on any monitor regardless of its scale — this is what fixes the
+      // window re-opening tiny after last being used on a different-DPI
+      // screen. (New _v2 keys: the old keys stored physical pixels, so we
+      // ignore them and start clean.)
+      const size = read("hr_win_size_v2");
       if (size && finite(size.width) && finite(size.height)) {
         try {
           await invoke("plugin:window|set_size", {
-            value: { Physical: { width: Math.round(+size.width), height: Math.round(+size.height) } },
+            value: { Logical: { width: Math.round(+size.width), height: Math.round(+size.height) } },
           });
         } catch {}
       }
-      const pos = read("hr_win_pos");
+      // Restore POSITION as absolute physical coordinates so it lands back on
+      // the same monitor (including a second screen).
+      const pos = read("hr_win_pos_v2");
       if (pos && finite(pos.x) && finite(pos.y)) {
         try {
           await invoke("plugin:window|set_position", {
@@ -51,14 +63,17 @@
           const p = await invoke("plugin:window|outer_position");
           if (p && (p.x !== lx || p.y !== ly)) {
             lx = p.x; ly = p.y;
-            localStorage.setItem("hr_win_pos", JSON.stringify({ x: p.x, y: p.y }));
+            localStorage.setItem("hr_win_pos_v2", JSON.stringify({ x: p.x, y: p.y }));
           }
         } catch {}
         try {
           const s = await invoke("plugin:window|inner_size");
-          if (s && (s.width !== lw || s.height !== lh)) {
-            lw = s.width; lh = s.height;
-            localStorage.setItem("hr_win_size", JSON.stringify({ width: s.width, height: s.height }));
+          if (s) {
+            const w = Math.round(s.width / dpr()), h = Math.round(s.height / dpr());
+            if (w !== lw || h !== lh) {
+              lw = w; lh = h;
+              localStorage.setItem("hr_win_size_v2", JSON.stringify({ width: w, height: h }));
+            }
           }
         } catch {}
       }, 3000);
