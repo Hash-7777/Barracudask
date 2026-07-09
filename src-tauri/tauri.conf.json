@@ -22,8 +22,8 @@
         "title": "Barracudask",
         "width": 1480,
         "height": 920,
-        "minWidth": 1040,
-        "minHeight": 700,
+        "minWidth": 380,
+        "minHeight": 560,
         "titleBarStyle": "Overlay",
         "hiddenTitle": true,
         "acceptFirstMouse": true,
@@ -57,6 +57,12 @@
     "category": "Education",
     "shortDescription": "A living fishing atlas on a 3D globe",
     "longDescription": "Barracudask — explore fish species, where to catch them, and their migration routes on an interactive 3D earth, guided by an AI fish specialist that flies the globe to show you what it's describing. Works online with your AI providers or fully offline with a local model and bundled data.",
+    "iOS": {
+      "minimumSystemVersion": "14.0"
+    },
+    "android": {
+      "minSdkVersion": 24
+    },
     "macOS": {
       "minimumSystemVersion": "10.15",
       "signingIdentity": null,

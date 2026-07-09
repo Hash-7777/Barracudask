@@ -238,6 +238,55 @@ button { font-family: inherit; color: inherit; }
 .btn-primary { padding: 10px 24px; border-radius: 11px; border: none; cursor: pointer; font-size: 13px; font-weight: 600; color: #04121a; background: linear-gradient(135deg, var(--cyan), var(--accent)); }
 .btn-primary:hover { filter: brightness(1.08); }
 
+/* ── Responsive — tablet & phone (mobile-ready for iOS/Android) ─
+   The fixed 3-column workspace becomes a full-bleed globe with the
+   species and chat panels sliding in as overlay drawers. Safe-area
+   insets keep content clear of the iOS notch and home indicator. */
+@media (max-width: 860px) {
+  /* Topbar: drop the desktop traffic-light gutter; respect the notch */
+  .topbar {
+    height: 52px; flex-basis: 52px;
+    padding: 0 max(12px, env(safe-area-inset-right)) 0 max(14px, env(safe-area-inset-left));
+  }
+  .brand-text small { display: none; }
+  .provider-pill { display: none; } /* still shown in Settings */
+
+  /* Side panels → overlay drawers above the globe */
+  .side.left, .side.right {
+    position: absolute; top: 0; bottom: 0; z-index: 30;
+    width: min(86vw, 360px); flex-basis: auto;
+    box-shadow: 0 0 60px rgba(0, 0, 0, 0.6);
+    transition: transform 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .side.left  { left: 0;  border-right: 1px solid var(--line-strong); padding-left: env(safe-area-inset-left); }
+  .side.right { right: 0; border-left: 1px solid var(--line-strong); padding-right: env(safe-area-inset-right); }
+
+  /* Keep drawers in the layout so they can slide (not display:none) */
+  .workspace.left-collapsed .side.left { display: flex; transform: translateX(-101%); }
+  .workspace:not(.left-collapsed) .side.left { transform: translateX(0); }
+  .workspace.chat-hidden .side.right { display: flex; transform: translateX(101%); }
+  .workspace:not(.chat-hidden) .side.right { transform: translateX(0); }
+
+  /* Globe chrome tucked into the safe area */
+  .rail-btn { left: max(10px, env(safe-area-inset-left)); }
+  .globe-legend { top: 10px; right: 10px; font-size: 10px; padding: 7px 9px; }
+  .compass { width: 42px; height: 42px; right: 12px; bottom: max(12px, env(safe-area-inset-bottom)); }
+
+  /* Comfortable touch targets */
+  .icon-btn { width: 40px; height: 40px; }
+  .fish-item { padding: 12px; }
+  .composer { padding-bottom: max(12px, env(safe-area-inset-bottom)); }
+
+  .intro-title { font-size: 38px; }
+  .intro-mark { width: 118px; }
+}
+
+@media (max-width: 420px) {
+  .side.left, .side.right { width: 100vw; } /* full-screen drawers on phones */
+  .topbar-actions { gap: 4px; }
+  .intro-title { font-size: 32px; }
+}
+
 /* ── Animations & scrollbars ───────────────────────────────── */
 @keyframes fadeUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
 @keyframes pulse { 0%, 100% { opacity: 0.4; } 50% { opacity: 1; } }

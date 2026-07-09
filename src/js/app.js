@@ -35,8 +35,11 @@ HR.app = (function () {
     $("catalogView").hidden = true;
     $("detailView").hidden = false;
     // make sure the panel is open so the detail is visible
-    $("workspace").classList.remove("left-collapsed");
+    const ws = $("workspace");
+    ws.classList.remove("left-collapsed");
     $("expandLeft").hidden = true;
+    // on mobile the panels overlap, so opening the detail closes chat
+    if (isMobile()) ws.classList.add("chat-hidden");
   }
   function showCatalog() {
     $("detailView").hidden = true;
@@ -180,15 +183,35 @@ HR.app = (function () {
     }
   }
 
+  // ── Responsive: below this width panels become overlay drawers ──
+  const MOBILE_MQ = window.matchMedia("(max-width: 860px)");
+  const isMobile = () => MOBILE_MQ.matches;
+  function applyViewportLayout() {
+    const ws = $("workspace");
+    if (isMobile()) {
+      // full-bleed globe; both drawers closed until the user opens one
+      ws.classList.add("is-mobile", "left-collapsed", "chat-hidden");
+      $("expandLeft").hidden = false;
+    } else {
+      ws.classList.remove("is-mobile", "left-collapsed", "chat-hidden");
+      $("expandLeft").hidden = true;
+    }
+  }
+
   // ── Panel toggles ──────────────────────────────────────────────
   function toggleChat(force) {
     const ws = $("workspace");
     const hidden = force === undefined ? !ws.classList.contains("chat-hidden") : !force;
     ws.classList.toggle("chat-hidden", hidden);
+    // opening chat on mobile closes the left drawer (they overlap)
+    if (!hidden && isMobile()) collapseLeft(true);
   }
   function collapseLeft(collapsed) {
-    $("workspace").classList.toggle("left-collapsed", collapsed);
+    const ws = $("workspace");
+    ws.classList.toggle("left-collapsed", collapsed);
     $("expandLeft").hidden = !collapsed;
+    // opening the left drawer on mobile closes chat
+    if (!collapsed && isMobile()) ws.classList.add("chat-hidden");
   }
 
   // ── Apply settings ─────────────────────────────────────────────
@@ -240,6 +263,12 @@ HR.app = (function () {
 
     window.addEventListener("online", applySettings);
     window.addEventListener("offline", applySettings);
+
+    // Responsive: set the drawer layout now and whenever we cross the
+    // mobile breakpoint (covers desktop-window resize and rotation).
+    MOBILE_MQ.addEventListener("change", applyViewportLayout);
+    applyViewportLayout();
+
     applySettings();
   }
 
