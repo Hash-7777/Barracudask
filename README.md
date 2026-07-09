@@ -1,4 +1,4 @@
-# HashReef 🐟
+# Barracudask 
 
 **A living fishing atlas on a 3D globe — with an AI fish specialist that flies the earth to show you what it's describing.**
 
