@@ -147,32 +147,25 @@ HR.globe = (function () {
     if (world) world.pointOfView({ lat, lng, altitude }, ms);
   }
 
-  // Each segment becomes two flat lines: a soft translucent "halo" for
-  // glow, and a bright, dashed, flowing "core" on top — both hugging the
-  // surface so the route reads as a line on the earth, not an arch.
+  // Each segment is one clean, flat line hugging the surface, with a
+  // slow-travelling dash for a calm, classy sense of movement — no glow
+  // tube around it.
   function routeToArcs(route, confidence) {
     const est = confidence === "estimated";
-    const core = est ? COLOR.estimated : COLOR.known;
-    // A saturated, clearly-coloured glow tube — reads on the bright day
-    // map as well as the night map, never as muddy grey.
-    const halo = est ? "rgba(255,178,60,0.55)" : "rgba(70,255,224,0.55)";
+    const color = est ? COLOR.estimated : COLOR.known;
     const arcs = [];
     for (let i = 0; i < route.length - 1; i++) {
       const a = route[i], b = route[i + 1];
-      // Flat, surface-hugging lines — the route follows the earth, it
-      // doesn't leap off it. A hair of altitude avoids z-fighting.
-      const altitude = 0.01;
-      const base = { startLat: a.lat, startLng: a.lng, endLat: b.lat, endLng: b.lng, altitude };
-      // halo: wider, saturated, static glow
-      arcs.push(Object.assign({}, base, {
-        color: halo, stroke: est ? 2.2 : 2.6, dashLength: 1, dashGap: 0, speed: 0, i: 0,
-      }));
-      // core: bright, dashed, animated flow (staggered per segment)
-      arcs.push(Object.assign({}, base, {
-        color: core, stroke: est ? 0.7 : 0.9,
-        dashLength: est ? 0.28 : 0.5, dashGap: est ? 0.5 : 0.16,
-        speed: 2200, i: i * 0.12,
-      }));
+      arcs.push({
+        startLat: a.lat, startLng: a.lng, endLat: b.lat, endLng: b.lng,
+        altitude: 0.01,                              // flat: follows the earth
+        color,                                        // bright gradient, no halo
+        stroke: est ? 0.5 : 0.65,
+        dashLength: est ? 0.4 : 0.85,                 // documented ≈ continuous
+        dashGap: est ? 0.5 : 0.14,                    // estimated = clearly dashed
+        speed: 7000,                                  // slow, gentle running flow
+        i: i * 0.1,
+      });
     }
     return arcs;
   }

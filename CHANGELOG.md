@@ -9,7 +9,11 @@ All notable changes to this project are documented here. The format is based on
 ### Added
 - The original, hand-drawn Barracudask barracuda logo wired through the app UI, the splash,
   and the full app-icon set (desktop `.icns` / `.ico` / PNGs plus iOS and Android launcher
-  icons).
+  icons). The app icon is a premium rounded squircle with the barracuda enlarged so it
+  reads clearly at small sizes.
+- The intro splash no longer auto-opens — it waits for a click / Enter / Space — and holds
+  its title hidden until the display font has loaded, so it no longer flickers between two
+  fonts.
 - Responsive layout: below 860px the three-column workspace becomes a full-bleed globe with
   slide-in species and chat drawers, with iOS safe-area insets.
 - iOS and Android bundle targets declared in the Tauri config (mobile-ready).
@@ -32,8 +36,8 @@ All notable changes to this project are documented here. The format is based on
   than replacing it with a noisier estimate. Estimated routes for other species are drawn
   only when every waypoint sits in the water and the path reads as a regional migration
   (not a global scatter of records averaging onto a continent).
-- Migration routes are now flat, surface-hugging glowing lines that follow the earth,
-  instead of tall arches that leapt off the globe.
+- Migration routes are now clean, flat, surface-hugging lines with a slow, gentle running
+  dash — no glow tube around them.
 - The globe is now a full-window layer with the side panels floating on top as glass
   overlays. Collapsing a panel reveals more of the globe and never shifts or resizes it
   (previously the globe jumped and left an empty gap).

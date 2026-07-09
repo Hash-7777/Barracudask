@@ -69,8 +69,30 @@
 
   // ── Intro splash ─────────────────────────────────────────────
   let exited = false;
-  const MIN_WAIT = 1400;
+  const MIN_WAIT = 0; // the splash waits for the user — it never auto-opens
   const t0 = Date.now();
+
+  // Hold the splash content hidden until the display font (Fraunces) is
+  // ready, so the title never flashes from a fallback serif into Fraunces.
+  // Reveal on document.fonts.ready, with a safety timeout for the offline
+  // case where the web font never arrives.
+  (function revealWhenFontReady() {
+    const inner = document.querySelector(".intro-inner");
+    if (!inner) return;
+    let shown = false;
+    const show = () => {
+      if (shown) return; shown = true;
+      inner.style.transition = "opacity .5s ease";
+      inner.style.opacity = "1";
+    };
+    try {
+      if (document.fonts) {
+        if (document.fonts.load) document.fonts.load('600 46px "Fraunces"').then(show).catch(() => {});
+        if (document.fonts.ready) document.fonts.ready.then(show);
+      }
+    } catch {}
+    setTimeout(show, 1600); // fallback: never stay hidden
+  })();
 
   function launchApp() {
     if (exited) return;
@@ -100,8 +122,6 @@
       window.removeEventListener("keydown", onKey);
     }
   });
-  // Auto-advance after a moment so it never blocks.
-  setTimeout(launchApp, 2600);
 
   // ── Desktop guards ───────────────────────────────────────────
   document.addEventListener("contextmenu", (e) => {

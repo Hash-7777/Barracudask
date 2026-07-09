@@ -44,7 +44,7 @@ button { font-family: inherit; color: inherit; }
   position: fixed; inset: 0; z-index: 60; cursor: pointer; display: grid; place-items: center;
   background: radial-gradient(900px 720px at 50% 42%, #0d2c47 0%, #03060c 72%);
 }
-.intro-inner { text-align: center; }
+.intro-inner { text-align: center; opacity: 0; } /* revealed by main.js once the font is ready */
 .intro-orb { position: relative; width: 200px; height: 168px; margin: 0 auto 18px; display: grid; place-items: center; }
 .intro-mark { width: 148px; height: auto; object-fit: contain; filter: drop-shadow(0 0 26px rgba(52, 245, 197, 0.5)) drop-shadow(0 2px 10px rgba(0, 0, 0, 0.55)); animation: swim 5s ease-in-out infinite; user-select: none; }
 .sonar { position: absolute; width: 120px; height: 120px; border-radius: 50%; border: 1.5px solid rgba(52, 245, 197, 0.5); animation: ping 3s ease-out infinite; }
