@@ -14,7 +14,7 @@ HR.app = (function () {
   const STATE_KEY = "hr_state_v1";
   const DEFAULTS = {
     connectivity: "auto",
-    imagery: "night",
+    imagery: "day",
     provider: "groq",
     model: "",
     ollamaHost: "http://127.0.0.1:11434",

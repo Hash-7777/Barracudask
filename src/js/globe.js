@@ -18,7 +18,7 @@ HR.globe = (function () {
   const ASSET = "vendor/assets/";
   const IMG = {
     day: ASSET + "8k_earth_daymap.jpg",
-    night: ASSET + "8k_earth_nightmap.jpg",
+    night: ASSET + "earth-nightmap.jpg", // lit night earth (4K, decodes fast)
     bump: ASSET + "earth-topology.png",
     sky: ASSET + "night-sky.png",
   };
@@ -125,6 +125,10 @@ HR.globe = (function () {
     c.maxDistance = 520;
     c.addEventListener("start", () => (c.autoRotate = false));
 
+    // Warm both imagery textures so switching day/night doesn't stall on
+    // a first-time decode.
+    [IMG.day, IMG.night].forEach((src) => { const im = new Image(); im.src = src; });
+
     fitSize();
     sharpen();
     window.addEventListener("resize", fitSize);
@@ -143,17 +147,9 @@ HR.globe = (function () {
     if (world) world.pointOfView({ lat, lng, altitude }, ms);
   }
 
-  function gcKm(la1, lo1, la2, lo2) {
-    const R = 6371, t = Math.PI / 180;
-    const dLa = (la2 - la1) * t, dLo = (lo2 - lo1) * t;
-    const a = Math.sin(dLa / 2) ** 2 +
-      Math.cos(la1 * t) * Math.cos(la2 * t) * Math.sin(dLo / 2) ** 2;
-    return 2 * R * Math.asin(Math.sqrt(a));
-  }
-
-  // Each segment becomes two arcs: a soft translucent "halo" tube for
-  // glow, and a bright, dashed, flowing "core" on top. Longer ocean
-  // crossings lift higher off the surface for a sense of distance.
+  // Each segment becomes two flat lines: a soft translucent "halo" for
+  // glow, and a bright, dashed, flowing "core" on top — both hugging the
+  // surface so the route reads as a line on the earth, not an arch.
   function routeToArcs(route, confidence) {
     const est = confidence === "estimated";
     const core = est ? COLOR.estimated : COLOR.known;
@@ -163,18 +159,17 @@ HR.globe = (function () {
     const arcs = [];
     for (let i = 0; i < route.length - 1; i++) {
       const a = route[i], b = route[i + 1];
-      const len = gcKm(a.lat, a.lng, b.lat, b.lng);
-      // lift higher over long crossings so the arc rides against dark
-      // space/atmosphere, not against bright land — big contrast win.
-      const altitude = Math.max(0.16, Math.min(0.78, (len / 18000) * 0.72 + 0.14));
+      // Flat, surface-hugging lines — the route follows the earth, it
+      // doesn't leap off it. A hair of altitude avoids z-fighting.
+      const altitude = 0.01;
       const base = { startLat: a.lat, startLng: a.lng, endLat: b.lat, endLng: b.lng, altitude };
-      // halo: wide, saturated, static glow
+      // halo: wider, saturated, static glow
       arcs.push(Object.assign({}, base, {
-        color: halo, stroke: est ? 2.9 : 3.4, dashLength: 1, dashGap: 0, speed: 0, i: 0,
+        color: halo, stroke: est ? 2.2 : 2.6, dashLength: 1, dashGap: 0, speed: 0, i: 0,
       }));
       // core: bright, dashed, animated flow (staggered per segment)
       arcs.push(Object.assign({}, base, {
-        color: core, stroke: est ? 0.85 : 1.05,
+        color: core, stroke: est ? 0.7 : 0.9,
         dashLength: est ? 0.28 : 0.5, dashGap: est ? 0.5 : 0.16,
         speed: 2200, i: i * 0.12,
       }));

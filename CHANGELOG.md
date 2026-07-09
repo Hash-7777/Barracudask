@@ -32,6 +32,15 @@ All notable changes to this project are documented here. The format is based on
   than replacing it with a noisier estimate. Estimated routes for other species are drawn
   only when every waypoint sits in the water and the path reads as a regional migration
   (not a global scatter of records averaging onto a continent).
+- Migration routes are now flat, surface-hugging glowing lines that follow the earth,
+  instead of tall arches that leapt off the globe.
+- The globe is now a full-window layer with the side panels floating on top as glass
+  overlays. Collapsing a panel reveals more of the globe and never shifts or resizes it
+  (previously the globe jumped and left an empty gap).
+- Night imagery is a new lit night-earth (dim blue oceans, visible continents, glowing city
+  lights) instead of a near-black map, rendered at 4K so it decodes fast; both textures are
+  preloaded to remove the stutter when switching. The day (Blue Marble) map is now the
+  default.
 
 ### Changed
 - Split the 939-line `data/fish.js` into a `data/fish/` package by habitat (pelagic,

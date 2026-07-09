@@ -89,10 +89,14 @@ button { font-family: inherit; color: inherit; }
 .conn-pill.offline { color: var(--muted); }
 
 /* ── Workspace ─────────────────────────────────────────────── */
-.workspace { flex: 1; display: flex; min-height: 0; }
-.side { display: flex; flex-direction: column; min-height: 0; background: var(--panel); backdrop-filter: blur(12px); position: relative; }
-.side.left { width: 300px; flex: 0 0 300px; border-right: 1px solid var(--line); }
-.side.right { width: 340px; flex: 0 0 340px; border-left: 1px solid var(--line); }
+/* The globe is a full-window layer; the side panels float on top of it
+   as glass overlays. Collapsing a panel never resizes or shifts the
+   globe — it just reveals more of it. */
+.workspace { flex: 1; position: relative; min-height: 0; }
+.side { display: flex; flex-direction: column; min-height: 0; position: absolute; top: 0; bottom: 0; z-index: 10;
+  background: rgba(7, 12, 22, 0.82); backdrop-filter: blur(16px); }
+.side.left { left: 0; width: 300px; border-right: 1px solid var(--line); }
+.side.right { right: 0; width: 340px; border-left: 1px solid var(--line); }
 .workspace.chat-hidden .side.right { display: none; }
 .workspace.left-collapsed .side.left { display: none; }
 
@@ -134,20 +138,22 @@ button { font-family: inherit; color: inherit; }
 .catalog-loading .ico { width: 15px; height: 15px; animation: pulse 1.1s ease-in-out infinite; }
 
 /* ── Globe ─────────────────────────────────────────────────── */
-.globe-wrap { position: relative; flex: 1; min-width: 0; overflow: hidden; }
+.globe-wrap { position: absolute; inset: 0; z-index: 1; overflow: hidden; }
 #globeViz { position: absolute; inset: 0; }
 #globeViz canvas { display: block; }
 .rail-btn { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); z-index: 6; width: 30px; height: 46px;
   border-radius: 10px; border: 1px solid var(--line-strong); background: rgba(8,16,28,0.75); backdrop-filter: blur(8px); color: var(--muted); cursor: pointer; display: grid; place-items: center; }
 .rail-btn:hover { color: var(--text); }
-.globe-legend { position: absolute; top: 12px; right: 14px; z-index: 5; display: flex; flex-direction: column; gap: 5px;
+.globe-legend { position: absolute; top: 12px; right: 354px; z-index: 5; display: flex; flex-direction: column; gap: 5px;
   padding: 9px 11px; border-radius: 10px; background: rgba(5, 10, 18, 0.5); border: 1px solid var(--line); backdrop-filter: blur(8px); font-size: 11px; color: var(--muted); }
+.workspace.chat-hidden .globe-legend { right: 14px; }
 .globe-legend .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; vertical-align: middle; }
 .dot.known { background: var(--cyan2); box-shadow: 0 0 7px var(--cyan2); }
 .dot.est { background: var(--amber); box-shadow: 0 0 7px var(--amber); }
 .dot.hot { background: var(--coral); box-shadow: 0 0 7px var(--coral); }
 .dot.occ { background: var(--cyan); }
-.compass { position: absolute; right: 16px; bottom: 14px; width: 52px; height: 52px; z-index: 5; color: rgba(139, 163, 194, 0.5); }
+.compass { position: absolute; right: 356px; bottom: 14px; width: 52px; height: 52px; z-index: 5; color: rgba(139, 163, 194, 0.5); }
+.workspace.chat-hidden .compass { right: 16px; }
 
 /* ── Fish detail (in the left panel — never covers the globe) ─── */
 .info-body { flex: 1; overflow-y: auto; padding: 4px 16px 18px; }
