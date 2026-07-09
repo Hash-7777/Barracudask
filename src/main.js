@@ -1,5 +1,5 @@
 // ==============================================================
-// HashReef — boot / intro controller
+// Barracudask — boot / intro controller
 //
 // 1. Restores the last window size & position (Tauri), centering on
 //    first launch, then reveals the window (it starts hidden).

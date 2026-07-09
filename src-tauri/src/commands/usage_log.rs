@@ -3,10 +3,10 @@
 //
 // Every model response appends ONE JSON line — token counts only,
 // never any message content — to:
-//   ~/.hashreef/usage.jsonl
+//   ~/.barracudask/usage.jsonl
 //
 // This matches the on-disk contract HashCortx and HashCerebrum
-// already write, so HashMeterAi can report HashReef token usage as
+// already write, so HashMeterAi can report Barracudask token usage as
 // MEASURED (not estimated). The line carries a UTC timestamp, the
 // model id, and token/cost counts — nothing about the prompt or
 // answer. Do not rename fields without updating the consumers.
@@ -23,7 +23,7 @@ use std::path::PathBuf;
 
 fn log_path() -> PathBuf {
     let home = dirs::home_dir().unwrap_or_else(|| PathBuf::from("."));
-    home.join(".hashreef").join("usage.jsonl")
+    home.join(".barracudask").join("usage.jsonl")
 }
 
 #[derive(Serialize, Deserialize)]

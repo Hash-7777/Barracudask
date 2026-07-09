@@ -33,7 +33,7 @@ HR.settings = (function () {
       keyInput.value = "";
       keyStatus.textContent = "…";
       HR.keychain.retrieve(p.keyName).then((k) => {
-        keyStatus.textContent = k ? "✓ saved" : "not set";
+        keyStatus.textContent = k ? "saved" : "not set";
         keyStatus.className = "key-status " + (k ? "ok" : "");
       });
     }
@@ -64,7 +64,7 @@ HR.settings = (function () {
     const p = HR.agent.PROVIDERS[id];
     if (!p || !p.keyName) return;
     await HR.keychain.store(p.keyName, keyInput.value.trim());
-    keyStatus.textContent = keyInput.value.trim() ? "✓ saved" : "not set";
+    keyStatus.textContent = keyInput.value.trim() ? "saved" : "not set";
     keyStatus.className = "key-status " + (keyInput.value.trim() ? "ok" : "");
     keyInput.value = "";
   }
@@ -99,6 +99,12 @@ HR.settings = (function () {
     keyStatus = document.getElementById("setKeyStatus");
     ollamaRow = document.getElementById("setOllamaRow");
     ollamaInput = document.getElementById("setOllama");
+
+    const ollamaPreset = document.getElementById("setOllamaPreset");
+    if (ollamaPreset)
+      ollamaPreset.addEventListener("change", () => {
+        if (ollamaPreset.value) { ollamaInput.value = ollamaPreset.value; ollamaPreset.value = ""; }
+      });
 
     providerSel.innerHTML = providerOptions();
     providerSel.addEventListener("change", () => reflectProvider(providerSel.value));

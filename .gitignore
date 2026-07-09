@@ -13,3 +13,6 @@ src-tauri/gen/
 
 # Local secrets / logs (keys live in localStorage, never committed)
 *.local
+
+# Local-only notes & rules — never committed (see COMMIT_RULES.local.md)
+*.local.md

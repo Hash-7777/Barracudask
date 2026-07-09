@@ -1,49 +1,32 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
 
-  "productName": "HashReef",
+  "productName": "Barracudask",
   "version": "0.1.0",
 
   // ── Bundle identifier ──────────────────────────────────────────
-  // Permanently identifies the app on every platform (WebKit data
-  // dir where localStorage/keys live, update signatures, App Store).
-  //
-  // ⚠ WORKING NAME. If you rename the app, change this ONCE now,
-  //   before shipping to real users. After first ship, never change
-  //   it — doing so orphans saved keys and settings.
-  "identifier": "com.hashreef.app",
+  // Permanently identifies the app (WebKit data dir where settings +
+  // keys live, update signatures, App Store). Never change after ship.
+  "identifier": "com.barracudask.app",
 
   "build": {
-    // Served straight from /src — no build step (Vite-free), exactly
-    // like HashCortx. Switch to "../dist" only if you add bundling.
+    // Served straight from /src — no build step (Vite-free), like HashCortx.
     "frontendDist": "../src"
   },
 
   "app": {
-    // Exposes window.__TAURI__ so platform/*.js can call Rust. Keep true.
     "withGlobalTauri": true,
 
     "windows": [
       {
-        "title": "HashReef",
-        "width": 1440,
-        "height": 900,
-
-        // Below this the globe + side panels get too cramped.
-        "minWidth": 1024,
-        "minHeight": 680,
-
-        // Hide the default Mac title bar; the app draws its own header
-        // and traffic-light spacing via CSS.
+        "title": "Barracudask",
+        "width": 1480,
+        "height": 920,
+        "minWidth": 1040,
+        "minHeight": 700,
         "titleBarStyle": "Overlay",
         "hiddenTitle": true,
-
-        // First click both focuses the window AND fires WebView events
-        // (needed for data-tauri-drag-region on the custom header).
         "acceptFirstMouse": true,
-
-        // Start hidden + centered so main.js can restore the saved
-        // size/position before the first visible paint.
         "center": true,
         "visible": false
       }
@@ -51,26 +34,19 @@
 
     "security": {
       // ── Content Security Policy ────────────────────────────────
-      // Locks down what the app can load and connect to.
-      //
-      // connect-src groups:
-      //   • AI providers  — the fish agent's brain (add a domain here
-      //     to enable a new provider)
-      //   • Ollama        — local offline model (:11434)
-      //   • Fish data     — GBIF (occurrences), OBIS (marine records),
-      //     Wikipedia (species facts). All CORS-open, fetched from JS.
-      //
-      // img-src allows https: so live species photos (Wikimedia) show.
-      // worker-src blob: covers Three.js/globe.gl internals.
-      // ⚠ Never use a wildcard (*) in connect-src.
-      "csp": "default-src 'self' ipc: http://ipc.localhost; script-src 'self' 'unsafe-inline' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; connect-src 'self' https://api.openai.com https://openrouter.ai https://api.groq.com https://api.cerebras.ai https://api.together.xyz https://api.mistral.ai https://generativelanguage.googleapis.com https://api.sambanova.ai https://api.anthropic.com https://api.deepseek.com https://api.moonshot.ai https://api.moonshot.cn http://localhost:11434 http://127.0.0.1:11434 http://*:11434 https://api.gbif.org https://api.obis.org https://en.wikipedia.org"
+      // connect-src groups (all fetched directly from JS):
+      //   • AI providers — full HashCortx roster (add a domain to enable one)
+      //   • Ollama       — local offline model (:11434/:11435/:1234/:8080)
+      //   • Fish data    — GBIF, OBIS, Wikipedia (CORS-open)
+      // img-src https: lets live species photos (Wikimedia) load.
+      // ⚠ Never use a wildcard (*) host in connect-src.
+      "csp": "default-src 'self' ipc: http://ipc.localhost; script-src 'self' 'unsafe-inline' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; connect-src 'self' https://api.anthropic.com https://api.openai.com https://openrouter.ai https://api.groq.com https://api.cerebras.ai https://api.together.xyz https://api.mistral.ai https://generativelanguage.googleapis.com https://api.sambanova.ai https://api.kimi.com https://api.kimi.ai https://api.moonshot.ai https://api.moonshot.cn https://api.deepseek.com https://integrate.api.nvidia.com http://localhost:11434 http://127.0.0.1:11434 http://*:11434 http://*:11435 http://*:1234 http://*:8080 https://api.gbif.org https://api.obis.org https://en.wikipedia.org"
     }
   },
 
   "bundle": {
     "active": true,
     "targets": "all",
-
     "icon": [
       "icons/32x32.png",
       "icons/128x128.png",
@@ -78,17 +54,14 @@
       "icons/icon.icns",
       "icons/icon.ico"
     ],
-
     "category": "Education",
     "shortDescription": "A living fishing atlas on a 3D globe",
-    "longDescription": "HashReef — explore fish species, where to catch them, and their migration routes on an interactive 3D earth, guided by an AI fish specialist that flies the globe to show you what it's describing. Works online with your AI providers or fully offline with a local model and bundled data.",
-
+    "longDescription": "Barracudask — explore fish species, where to catch them, and their migration routes on an interactive 3D earth, guided by an AI fish specialist that flies the globe to show you what it's describing. Works online with your AI providers or fully offline with a local model and bundled data.",
     "macOS": {
       "minimumSystemVersion": "10.15",
       "signingIdentity": null,
       "entitlements": null
     },
-
     "windows": {
       "digestAlgorithm": "sha256",
       "certificateThumbprint": null

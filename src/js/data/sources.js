@@ -175,7 +175,7 @@ HR.sources = (function () {
     try {
       const s = await getJSON(
         `${WIKI}/page/summary/${encodeURIComponent(title.replace(/ /g, "_"))}`,
-        { headers: { "Api-User-Agent": "HashReef/0.1 (fishing atlas)" } }
+        { headers: { "Api-User-Agent": "Barracudask/0.1 (fishing atlas)" } }
       );
       if (!s || s.type === "disambiguation" || !s.extract) return null;
       return {
@@ -253,6 +253,45 @@ HR.sources = (function () {
     };
   }
 
+  // ── GBIF species search restricted to fishes (for "All species") ──
+  // GBIF leaves `class` empty for ray-finned fishes, so we can't filter
+  // by a fish class key. Instead: keep phylum Chordata and drop the
+  // tetrapod classes (mammals, birds, reptiles, amphibians). Whatever
+  // Chordata is left is fish (ray-finned with no class, plus sharks,
+  // lampreys, hagfish, coelacanths).
+  const NON_FISH_CLASS = /mammalia|aves|amphibia|reptilia|squamata|testudines|crocodyl|lepidosaur|archelosaur/i;
+
+  async function searchSpecies(q, { limit = 30 } = {}) {
+    if (!online() || !q || q.trim().length < 2) return [];
+    try {
+      const data = await getJSON(
+        `${GBIF}/species/search?q=${encodeURIComponent(q)}&rank=SPECIES&status=ACCEPTED&limit=80`
+      );
+      const seen = new Set();
+      const out = [];
+      for (const r of data.results || []) {
+        const sci = r.canonicalName || r.scientificName;
+        if (!sci || seen.has(sci)) continue;
+        if (r.phylum !== "Chordata") continue;
+        if (r.class && NON_FISH_CLASS.test(r.class)) continue;
+        seen.add(sci);
+        const vn = (r.vernacularNames || []).find(
+          (v) => (v.language || "").toLowerCase() === "eng"
+        );
+        out.push({
+          scientific: sci,
+          common: vn ? vn.vernacularName : null,
+          key: r.nubKey || r.key,
+          family: r.family || null,
+        });
+        if (out.length >= limit) break;
+      }
+      return out;
+    } catch {
+      return [];
+    }
+  }
+
   return {
     online,
     matchSpecies,
@@ -261,5 +300,6 @@ HR.sources = (function () {
     wikiSummary,
     estimateRoute,
     profile,
+    searchSpecies,
   };
 })();

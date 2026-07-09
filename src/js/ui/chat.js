@@ -81,7 +81,7 @@ HR.chat = (function () {
       bubble(
         "assistant",
         md(
-          "⚠️ I couldn't reach the model. Check your provider key or Ollama in **Settings**.\n\n`" +
+          "I couldn't reach the model. Check your provider key or Ollama in **Settings**.\n\n`" +
             (err && err.message ? err.message : String(err)) +
             "`"
         ),
@@ -105,7 +105,7 @@ HR.chat = (function () {
       md(
         "Hi! I'm your **fish specialist**. Ask me about any fish — what it is, where to catch it, or how it migrates — and I'll fly the globe to show you.\n\nTry one of these:"
       ),
-      "HashReef"
+      "Barracudask"
     );
     const chips = document.createElement("div");
     chips.className = "chip-row";
@@ -152,7 +152,7 @@ HR.chat = (function () {
 
   // Let other parts of the app drop a message in (e.g. clicking a fish).
   function systemNote(text) {
-    if (messagesEl) bubble("assistant", md(text), "HashReef");
+    if (messagesEl) bubble("assistant", md(text), "Barracudask");
   }
 
   return { init, send, systemNote };

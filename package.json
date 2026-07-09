@@ -1,9 +1,9 @@
 {
-  "name": "hashreef",
+  "name": "barracudask",
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "description": "HashReef — a living fishing atlas on a 3D globe with an AI fish specialist",
+  "description": "Barracudask — a living fishing atlas on a 3D globe with an AI fish specialist",
   "scripts": {
     "tauri": "tauri",
     "dev": "tauri dev",

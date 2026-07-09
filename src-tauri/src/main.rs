@@ -1,5 +1,5 @@
 // ==============================================================
-// HashReef — desktop binary entry point
+// Barracudask — desktop binary entry point
 //
 // Intentionally tiny. All logic lives in lib.rs so it can be
 // tested and reused by the mobile entry point.
@@ -10,5 +10,5 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 fn main() {
-    hashreef_lib::run()
+    barracudask_lib::run()
 }

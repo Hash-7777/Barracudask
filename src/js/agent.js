@@ -104,17 +104,34 @@ HR.agent = (function () {
       base: "https://api.anthropic.com/v1",
       defaultModel: "claude-3-5-haiku-latest",
     },
+    moonshot: {
+      label: "Moonshot / Kimi",
+      kind: "openai",
+      keyName: "moonshotKey",
+      base: "https://api.moonshot.ai/v1",
+      modelsUrl: "https://api.moonshot.ai/v1/models",
+      defaultModel: "moonshot-v1-8k",
+    },
+    nvidia: {
+      label: "NVIDIA NIM",
+      kind: "openai",
+      keyName: "nvidiaKey",
+      base: "https://integrate.api.nvidia.com/v1",
+      modelsUrl: "https://integrate.api.nvidia.com/v1/models",
+      defaultModel: "meta/llama-3.3-70b-instruct",
+    },
   };
 
   const PROVIDER_ORDER = [
     "ollama", "groq", "gemini", "openrouter", "cerebras",
-    "sambanova", "together", "mistral", "deepseek", "openai", "anthropic",
+    "sambanova", "together", "mistral", "deepseek", "openai",
+    "anthropic", "moonshot", "nvidia",
   ];
 
   function systemPrompt() {
     const dir = JSON.stringify(HR.fishDirectory());
     return [
-      "You are the HashReef Fish Specialist — an expert marine and freshwater biologist and a seasoned angler.",
+      "You are the Barracudask Fish Specialist — an expert marine and freshwater biologist and a seasoned angler.",
       "You help people understand fish: what they are, where to catch them, and how they migrate.",
       "Answer in warm, clear, simple English. Keep it tight: 2–5 short paragraphs, no walls of text.",
       "",
@@ -150,7 +167,7 @@ HR.agent = (function () {
         "Content-Type": "application/json",
         Authorization: `Bearer ${key}`,
         ...(p.keyName === "openRouterKey"
-          ? { "HTTP-Referer": "https://hashreef.app", "X-Title": "HashReef" }
+          ? { "HTTP-Referer": "https://barracudask.app", "X-Title": "Barracudask" }
           : {}),
       },
       body: JSON.stringify({ model, messages, temperature: 0.4, max_tokens: 1200 }),

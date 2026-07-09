@@ -1,5 +1,5 @@
 // ==============================================================
-// HashReef — Rust library entry point
+// Barracudask — Rust library entry point
 //
 // Registers the one custom command (the HashMeter usage log) and
 // the opener plugin. Window control, notifications, etc. are
@@ -19,5 +19,5 @@ pub fn run() {
             usage_log_append,
         ])
         .run(tauri::generate_context!())
-        .expect("error while running HashReef");
+        .expect("error while running Barracudask");
 }

@@ -1,17 +1,13 @@
 // ==============================================================
 // globe.js — The 3D earth (globe.gl / Three.js)
 //
-// Wraps globe.gl into a small HR.globe API the rest of the app
-// drives. This is where the "the earth moves and draws the path"
-// magic lives:
-//   • flyTo()        — pointOfView camera animation
-//   • drawRoute()    — glowing animated arcs for a migration route
-//   • showHotspots() — catch-spot pins
-//   • showOccurrences() — live GBIF/OBIS record dots
+// HR.globe API the app drives. "The earth moves and draws the path":
+//   flyTo() camera · drawRoute() glowing arcs · showHotspots() pins
+//   with sonar rings · showOccurrences() live record dots.
 //
-// All imagery is bundled locally (src/vendor/assets), so the globe
-// renders fully offline. Online mode only affects live *data*, not
-// the map itself.
+// Sharpness: 8K bundled textures + anisotropic filtering + a zoom
+// clamp so you can never zoom past the texture resolution (fixes the
+// pixelation on close zoom). All imagery is local → renders offline.
 // ==============================================================
 
 window.HR = window.HR || {};
@@ -21,28 +17,51 @@ HR.globe = (function () {
 
   const ASSET = "vendor/assets/";
   const IMG = {
-    day: ASSET + "earth-blue-marble.jpg",
-    night: ASSET + "earth-night.jpg",
+    day: ASSET + "8k_earth_daymap.jpg",
+    night: ASSET + "8k_earth_nightmap.jpg",
     bump: ASSET + "earth-topology.png",
     sky: ASSET + "night-sky.png",
   };
 
   const COLOR = {
-    known: ["#22d3ee", "#34f5c5"], // cyan → teal gradient (documented routes)
-    estimated: ["#f7b955", "#f59e0b"], // amber (illustrative routes)
-    hotspot: "#ff7a59", // coral catch-spot pins
-    occurrence: "#5eead4", // soft teal live-record dots
+    known: ["#22d3ee", "#5eead4"],
+    estimated: ["#f7b955", "#f59e0b"],
+    hotspot: "#ff7a59",
+    occurrence: "#67e8f9",
     label: "rgba(226,244,255,0.92)",
   };
 
   let world = null;
   let el = null;
-  let focused = false; // true while a fish is in focus (stops idle spin)
+  let focused = false;
   let imagery = "night";
 
   function fitSize() {
-    if (!world || !el) return;
-    world.width(el.clientWidth).height(el.clientHeight);
+    if (world && el) world.width(el.clientWidth).height(el.clientHeight);
+  }
+
+  // Sharpen the globe texture: max anisotropy + high-quality mips.
+  // The map loads async, so retry a few times until it exists.
+  function sharpen(tries = 0) {
+    if (!world) return;
+    try {
+      const mat = world.globeMaterial();
+      const maxAniso = world.renderer().capabilities.getMaxAnisotropy();
+      let done = false;
+      ["map", "bumpMap"].forEach((slot) => {
+        const tex = mat[slot];
+        if (tex) {
+          tex.anisotropy = maxAniso;
+          tex.needsUpdate = true;
+          done = true;
+        }
+      });
+      if (mat.bumpScale !== undefined) mat.bumpScale = 6;
+      mat.needsUpdate = true;
+      if (!done && tries < 8) setTimeout(() => sharpen(tries + 1), 250);
+    } catch {
+      if (tries < 8) setTimeout(() => sharpen(tries + 1), 250);
+    }
   }
 
   function init(container) {
@@ -52,17 +71,13 @@ HR.globe = (function () {
       .bumpImageUrl(IMG.bump)
       .backgroundImageUrl(IMG.sky)
       .showAtmosphere(true)
-      .atmosphereColor("#3a9bd6")
-      .atmosphereAltitude(0.18)
-      .pointOfView({ lat: 20, lng: 0, altitude: 2.5 }, 0);
+      .atmosphereColor("#4aa8e0")
+      .atmosphereAltitude(0.2)
+      .pointOfView({ lat: 18, lng: 0, altitude: 2.6 }, 0);
 
-    // Arc (migration route) accessors — animated dashes give the
-    // flowing "current" glow.
     world
-      .arcStartLat((d) => d.startLat)
-      .arcStartLng((d) => d.startLng)
-      .arcEndLat((d) => d.endLat)
-      .arcEndLng((d) => d.endLng)
+      .arcStartLat((d) => d.startLat).arcStartLng((d) => d.startLng)
+      .arcEndLat((d) => d.endLat).arcEndLng((d) => d.endLng)
       .arcColor((d) => d.color)
       .arcStroke((d) => d.stroke || 0.6)
       .arcDashLength((d) => d.dashLength || 0.5)
@@ -70,178 +85,143 @@ HR.globe = (function () {
       .arcDashInitialGap((d) => d.i || 0)
       .arcDashAnimateTime((d) => d.speed || 3500)
       .arcAltitudeAutoScale((d) => d.arc || 0.4)
-      .arcsTransitionDuration(700);
+      .arcsTransitionDuration(900);
 
-    // Catch-spot pins (curated hotspots) via labels: a dot + name.
     world
-      .labelLat((d) => d.lat)
-      .labelLng((d) => d.lng)
+      .labelLat((d) => d.lat).labelLng((d) => d.lng)
       .labelText((d) => d.name)
       .labelSize((d) => d.size || 0.9)
       .labelDotRadius((d) => d.dot || 0.4)
       .labelColor((d) => d.color || COLOR.label)
       .labelResolution(2)
-      .labelsTransitionDuration(600);
+      .labelsTransitionDuration(700);
 
-    // Live occurrence dots via points (GPU-cheap for hundreds).
     world
-      .pointLat((d) => d.lat)
-      .pointLng((d) => d.lng)
+      .pointLat((d) => d.lat).pointLng((d) => d.lng)
       .pointColor((d) => d.color || COLOR.occurrence)
       .pointAltitude((d) => d.alt || 0.008)
       .pointRadius((d) => d.r || 0.18)
       .pointsMerge(true)
       .pointsTransitionDuration(500);
 
-    // Gentle idle rotation; stops as soon as a fish is focused.
-    const controls = world.controls();
-    controls.autoRotate = true;
-    controls.autoRotateSpeed = 0.35;
-    controls.enableDamping = true;
-    controls.dampingFactor = 0.1;
-    controls.addEventListener("start", () => {
-      controls.autoRotate = false; // user grabbed the globe
-    });
+    // Sonar rings for catch spots — a fishing-sounder pulse.
+    world
+      .ringLat((d) => d.lat).ringLng((d) => d.lng)
+      .ringColor(() => (t) => `rgba(255,122,89,${1 - t})`)
+      .ringMaxRadius((d) => d.maxR || 4)
+      .ringPropagationSpeed(2.4)
+      .ringRepeatPeriod((d) => d.period || 1300);
+
+    const c = world.controls();
+    c.autoRotate = true;
+    c.autoRotateSpeed = 0.32;
+    c.enableDamping = true;
+    c.dampingFactor = 0.09;
+    c.rotateSpeed = 0.7;
+    c.minDistance = 145; // globe radius is 100 → never zoom into pixels
+    c.maxDistance = 520;
+    c.addEventListener("start", () => (c.autoRotate = false));
 
     fitSize();
+    sharpen();
     window.addEventListener("resize", fitSize);
     return world;
   }
 
   function setImagery(mode) {
     imagery = mode === "day" ? "day" : "night";
-    if (world) world.globeImageUrl(IMG[imagery]);
+    if (world) {
+      world.globeImageUrl(IMG[imagery]);
+      sharpen();
+    }
   }
 
-  // Camera fly-to. altitude ~1.2 (close) … 2.5 (whole hemisphere).
   function flyTo(lat, lng, altitude = 1.6, ms = 1300) {
-    if (!world) return;
-    world.pointOfView({ lat, lng, altitude }, ms);
+    if (world) world.pointOfView({ lat, lng, altitude }, ms);
   }
 
-  // Build arc segments from an ordered list of waypoints.
   function routeToArcs(route, confidence) {
     const grad = confidence === "estimated" ? COLOR.estimated : COLOR.known;
     const arcs = [];
     for (let i = 0; i < route.length - 1; i++) {
-      const a = route[i];
-      const b = route[i + 1];
       arcs.push({
-        startLat: a.lat,
-        startLng: a.lng,
-        endLat: b.lat,
-        endLng: b.lng,
+        startLat: route[i].lat, startLng: route[i].lng,
+        endLat: route[i + 1].lat, endLng: route[i + 1].lng,
         color: grad,
         stroke: confidence === "estimated" ? 0.45 : 0.7,
         dashLength: confidence === "estimated" ? 0.35 : 0.55,
         dashGap: confidence === "estimated" ? 0.45 : 0.2,
-        speed: 3200,
-        arc: 0.45,
-        i: i * 0.15,
+        speed: 3000, arc: 0.45, i: i * 0.12,
       });
     }
     return arcs;
   }
 
-  // Geographic centre of a set of points (for framing the camera).
   function centreOf(points) {
-    if (!points || !points.length) return { lat: 20, lng: 0 };
-    // Average via unit vectors so it behaves near the antimeridian.
+    if (!points || !points.length) return { lat: 18, lng: 0 };
     let x = 0, y = 0, z = 0;
     for (const p of points) {
-      const la = (p.lat * Math.PI) / 180;
-      const lo = (p.lng * Math.PI) / 180;
+      const la = (p.lat * Math.PI) / 180, lo = (p.lng * Math.PI) / 180;
       x += Math.cos(la) * Math.cos(lo);
       y += Math.cos(la) * Math.sin(lo);
       z += Math.sin(la);
     }
-    const n = points.length;
-    x /= n; y /= n; z /= n;
-    const lng = (Math.atan2(y, x) * 180) / Math.PI;
-    const hyp = Math.sqrt(x * x + y * y);
-    const lat = (Math.atan2(z, hyp) * 180) / Math.PI;
-    return { lat, lng };
+    const n = points.length; x /= n; y /= n; z /= n;
+    return {
+      lat: (Math.atan2(z, Math.sqrt(x * x + y * y)) * 180) / Math.PI,
+      lng: (Math.atan2(y, x) * 180) / Math.PI,
+    };
   }
 
-  // Rough altitude from how spread-out the points are.
   function spreadAltitude(points) {
     if (!points || points.length < 2) return 1.9;
-    let minLat = 90, maxLat = -90, minLng = 180, maxLng = -180;
+    let a = 90, b = -90, c = 180, d = -180;
     for (const p of points) {
-      minLat = Math.min(minLat, p.lat); maxLat = Math.max(maxLat, p.lat);
-      minLng = Math.min(minLng, p.lng); maxLng = Math.max(maxLng, p.lng);
+      a = Math.min(a, p.lat); b = Math.max(b, p.lat);
+      c = Math.min(c, p.lng); d = Math.max(d, p.lng);
     }
-    const span = Math.max(maxLat - minLat, (maxLng - minLng) * 0.6);
-    return Math.max(1.2, Math.min(3.0, 0.9 + span / 45));
+    const span = Math.max(b - a, (d - c) * 0.6);
+    return Math.max(1.15, Math.min(3.0, 0.85 + span / 42));
   }
 
-  // Draw a curated/estimated migration route + its waypoint labels,
-  // and fly the camera to frame it. Returns the centre used.
   function drawRoute(route, confidence, { hotspots = [] } = {}) {
     if (!world) return;
     focused = true;
     world.controls().autoRotate = false;
 
-    const arcs = route && route.length > 1 ? routeToArcs(route, confidence) : [];
-    world.arcsData(arcs);
+    world.arcsData(route && route.length > 1 ? routeToArcs(route, confidence) : []);
 
-    const wpLabels = (route || []).map((p, idx) => ({
-      lat: p.lat,
-      lng: p.lng,
+    const wp = (route || []).map((p) => ({
+      lat: p.lat, lng: p.lng,
       name: p.month ? `${p.name} · ${p.month}` : p.name,
-      size: 0.85,
-      dot: 0.32,
+      size: 0.82, dot: 0.3,
       color: confidence === "estimated" ? "#ffd9a0" : "#bff6ff",
     }));
-    const hsLabels = hotspots.map((h) => ({
-      lat: h.lat,
-      lng: h.lng,
-      name: h.name,
-      size: 1.0,
-      dot: 0.5,
-      color: COLOR.hotspot,
-    }));
-    world.labelsData([...hsLabels, ...wpLabels]);
+    const hs = hotspots.map((h) => ({ lat: h.lat, lng: h.lng, name: h.name, size: 1.0, dot: 0.48, color: COLOR.hotspot }));
+    world.labelsData([...hs, ...wp]);
+    world.ringsData(hotspots.map((h) => ({ lat: h.lat, lng: h.lng, maxR: 4, period: 1300 })));
 
-    const framePoints = (route && route.length ? route : hotspots).slice();
-    const c = centreOf(framePoints);
-    flyTo(c.lat, c.lng, spreadAltitude(framePoints), 1400);
-    return c;
+    const frame = (route && route.length ? route : hotspots).slice();
+    const ctr = centreOf(frame);
+    flyTo(ctr.lat, ctr.lng, spreadAltitude(frame), 1500);
+    return ctr;
   }
 
-  // Just pins (for a resident, non-migratory fish): show hotspots.
   function showHotspots(hotspots) {
     if (!world) return;
     focused = true;
     world.controls().autoRotate = false;
     world.arcsData([]);
-    world.labelsData(
-      (hotspots || []).map((h) => ({
-        lat: h.lat,
-        lng: h.lng,
-        name: h.name,
-        size: 1.0,
-        dot: 0.5,
-        color: COLOR.hotspot,
-      }))
-    );
-    const c = centreOf(hotspots);
-    flyTo(c.lat, c.lng, spreadAltitude(hotspots), 1400);
-    return c;
+    world.labelsData((hotspots || []).map((h) => ({ lat: h.lat, lng: h.lng, name: h.name, size: 1.0, dot: 0.48, color: COLOR.hotspot })));
+    world.ringsData((hotspots || []).map((h) => ({ lat: h.lat, lng: h.lng, maxR: 5, period: 1200 })));
+    const ctr = centreOf(hotspots);
+    flyTo(ctr.lat, ctr.lng, spreadAltitude(hotspots), 1500);
+    return ctr;
   }
 
-  // Live occurrence records as a scatter of dots (GBIF/OBIS).
   function showOccurrences(points) {
     if (!world) return;
-    world.pointsData(
-      (points || []).map((p) => ({
-        lat: p.lat,
-        lng: p.lng,
-        color: COLOR.occurrence,
-        r: 0.16,
-        alt: 0.006,
-      }))
-    );
+    world.pointsData((points || []).map((p) => ({ lat: p.lat, lng: p.lng, color: COLOR.occurrence, r: 0.16, alt: 0.006 })));
   }
 
   function clear() {
@@ -250,24 +230,18 @@ HR.globe = (function () {
     world.arcsData([]);
     world.labelsData([]);
     world.pointsData([]);
+    world.ringsData([]);
   }
 
   function home() {
     if (!world) return;
     clear();
     world.controls().autoRotate = true;
-    flyTo(20, 0, 2.5, 1400);
+    flyTo(18, 0, 2.6, 1500);
   }
 
   return {
-    init,
-    setImagery,
-    flyTo,
-    drawRoute,
-    showHotspots,
-    showOccurrences,
-    clear,
-    home,
+    init, setImagery, flyTo, drawRoute, showHotspots, showOccurrences, clear, home,
     get instance() { return world; },
     get isFocused() { return focused; },
   };
