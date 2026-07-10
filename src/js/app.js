@@ -158,8 +158,12 @@ HR.app = (function () {
   // Keep only route points that sit on water (after snapping); drop the rest.
   const waterOnly = (pts) => (pts || []).filter((p) => HR.geo.isWater(p.lat, p.lng));
 
-  // A "route" that spans most of the planet is scattered noise, not a
-  // migration — averaged global records land all over the map.
+  // Decide whether monthly centroids form a route worth drawing. Too large
+  // a span is scattered noise (global records averaging across continents);
+  // too small means every month lands on the same spot (e.g. octopus, whose
+  // 12 waypoints collapsed into ~2° so their month labels piled on top of
+  // each other) — that's a cluster, not a migration, so show only the
+  // record cloud.
   function plausibleRoute(pts) {
     if (!pts || pts.length < 3) return false;
     let a = 90, b = -90, c = 180, d = -180;
@@ -167,7 +171,8 @@ HR.app = (function () {
       a = Math.min(a, p.lat); b = Math.max(b, p.lat);
       c = Math.min(c, p.lng); d = Math.max(d, p.lng);
     }
-    return b - a < 90 && d - c < 140;
+    const latSpan = b - a, lngSpan = d - c;
+    return Math.max(latSpan, lngSpan) >= 5 && latSpan < 90 && lngSpan < 140;
   }
 
   async function lookupSpecies(name) {
@@ -260,6 +265,39 @@ HR.app = (function () {
     if (!collapsed && isMobile()) ws.classList.add("chat-hidden");
   }
 
+  // ── Details pane: drag the grip to set its reading height ──────
+  // The pane fills by default (flex). On first drag we switch it to an
+  // explicit, clamped height so the user controls how tall it is; the
+  // choice persists as they browse other fish.
+  function initDetailResize() {
+    const handle = $("detailResize"), info = $("fishInfo"), view = $("detailView");
+    if (!handle || !info || !view) return;
+    let dragging = false;
+    const clamp = (y) => {
+      const top = info.getBoundingClientRect().top;
+      const max = view.getBoundingClientRect().bottom - top - 14; // keep the grip visible
+      return Math.min(max, Math.max(140, y - top));
+    };
+    handle.addEventListener("pointerdown", (e) => {
+      dragging = true;
+      info.classList.add("resized");
+      try { handle.setPointerCapture(e.pointerId); } catch {}
+      document.body.style.userSelect = "none";
+      e.preventDefault();
+    });
+    handle.addEventListener("pointermove", (e) => {
+      if (dragging) info.style.height = clamp(e.clientY) + "px";
+    });
+    const end = (e) => {
+      if (!dragging) return;
+      dragging = false;
+      document.body.style.userSelect = "";
+      try { handle.releasePointerCapture(e.pointerId); } catch {}
+    };
+    handle.addEventListener("pointerup", end);
+    handle.addEventListener("pointercancel", end);
+  }
+
   // ── Apply settings ─────────────────────────────────────────────
   function applySettings() {
     HR.globe.setImagery(HR.state.imagery);
@@ -299,6 +337,7 @@ HR.app = (function () {
     $("collapseLeft").addEventListener("click", () => collapseLeft(true));
     $("expandLeft").addEventListener("click", () => collapseLeft(false));
     $("detailBack").addEventListener("click", () => showCatalog());
+    initDetailResize();
 
     $("fishInfo").addEventListener("click", (e) => {
       const live = e.target.closest("[data-live]");
