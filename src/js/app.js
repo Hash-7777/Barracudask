@@ -29,25 +29,38 @@ HR.app = (function () {
     try { localStorage.setItem(STATE_KEY, JSON.stringify(HR.state)); } catch {}
   }
 
-  // ── Left panel: swap between species list and fish detail ──────
+  // ── Left panel: species (top) and details (bottom) are stacked and
+  //    both always visible. Picking a fish fills the details section in
+  //    place; a draggable divider sets the split (see initDetailDivider). ─
   const $ = (id) => document.getElementById(id);
-  function showDetail() {
-    $("catalogView").hidden = true;
-    $("detailView").hidden = false;
-    // make sure the panel is open so the detail is visible
+  let currentFishId = null; // curated fish currently shown in details
+  let detailReturn = null;  // fish id to return to from a live overlay
+
+  function updateBack() {
+    const b = $("detailBack");
+    if (b) b.hidden = !detailReturn;
+  }
+  // Make sure the details section is on screen (open the left panel; on
+  // mobile the drawer overlaps chat, so bring it in front and scroll to it).
+  function revealDetail() {
     const ws = $("workspace");
     ws.classList.remove("left-collapsed");
     $("expandLeft").hidden = true;
-    // on mobile the panels overlap, so opening the detail closes chat
-    if (isMobile()) ws.classList.add("chat-hidden");
-  }
-  function showCatalog() {
-    $("detailView").hidden = true;
-    $("catalogView").hidden = false;
+    if (isMobile()) {
+      ws.classList.add("chat-hidden");
+      $("detailView").scrollIntoView({ block: "nearest" });
+    }
   }
   function fillDetail(html) {
     $("fishInfo").innerHTML = html;
-    showDetail();
+    revealDetail();
+  }
+  // Reset the details section to a prompt (home / clear actions).
+  function clearDetail() {
+    currentFishId = null;
+    detailReturn = null;
+    updateBack();
+    $("fishInfo").innerHTML = `<p class="detail-empty muted">Select a species above to see its details.</p>`;
   }
 
   // ── Rendering helpers ──────────────────────────────────────────
@@ -143,6 +156,9 @@ HR.app = (function () {
   function selectFish(id) {
     const fish = HR.fishById(id) || HR.findFish(id);
     if (!fish) return lookupSpecies(id);
+    currentFishId = fish.id;
+    detailReturn = null; // a fresh fish view — nothing to go back to
+    updateBack();
     HR.catalog.highlight(fish.id);
     renderFishInfo(fish);
     HR.globe.clear();
@@ -175,7 +191,12 @@ HR.app = (function () {
     return Math.max(latSpan, lngSpan) >= 5 && latSpan < 90 && lngSpan < 140;
   }
 
-  async function lookupSpecies(name) {
+  async function lookupSpecies(name, { fromFishId = null } = {}) {
+    // When launched from a curated fish's "Overlay real records" button we
+    // remember that fish so Back can return to it; list/agent lookups pass
+    // nothing, so Back stays hidden.
+    detailReturn = fromFishId;
+    updateBack();
     if (!HR.sources.online()) {
       fillDetail(`<div class="info-head"><h2>${cap(name)}</h2></div>
         <p class="muted">You're in <b>offline</b> mode, so I can't fetch live records.
@@ -228,8 +249,8 @@ HR.app = (function () {
         if (a.type === "showFish") selectFish(a.id || a.name);
         else if (a.type === "lookup") await lookupSpecies(a.name || a.id);
         else if (a.type === "flyTo") HR.globe.flyTo(a.lat, a.lng, a.altitude || 1.6, 1300);
-        else if (a.type === "clear") { HR.globe.clear(); showCatalog(); }
-        else if (a.type === "home") { HR.globe.home(); showCatalog(); }
+        else if (a.type === "clear") { HR.globe.clear(); clearDetail(); }
+        else if (a.type === "home") { HR.globe.home(); clearDetail(); }
       } catch (e) { console.warn("action failed", a, e); }
     }
   }
@@ -265,37 +286,36 @@ HR.app = (function () {
     if (!collapsed && isMobile()) ws.classList.add("chat-hidden");
   }
 
-  // ── Details pane: drag the grip to set its reading height ──────
-  // The pane fills by default (flex). On first drag we switch it to an
-  // explicit, clamped height so the user controls how tall it is; the
-  // choice persists as they browse other fish.
-  function initDetailResize() {
-    const handle = $("detailResize"), info = $("fishInfo"), view = $("detailView");
-    if (!handle || !info || !view) return;
+  // ── Left panel: drag the divider to resize the species / details split.
+  //    The species (top) section takes an explicit, clamped height and the
+  //    details section fills the rest; the choice persists as you browse. ─
+  function initDetailDivider() {
+    const divider = $("detailDivider"), cat = $("catalogView"), panel = $("leftPanel");
+    if (!divider || !cat || !panel) return;
     let dragging = false;
     const clamp = (y) => {
-      const top = info.getBoundingClientRect().top;
-      const max = view.getBoundingClientRect().bottom - top - 14; // keep the grip visible
-      return Math.min(max, Math.max(140, y - top));
+      const top = cat.getBoundingClientRect().top;
+      const maxH = panel.getBoundingClientRect().bottom - top - 150; // keep details usable
+      return Math.max(96, Math.min(y - top, maxH));
     };
-    handle.addEventListener("pointerdown", (e) => {
+    divider.addEventListener("pointerdown", (e) => {
       dragging = true;
-      info.classList.add("resized");
-      try { handle.setPointerCapture(e.pointerId); } catch {}
+      cat.classList.add("resized");
+      try { divider.setPointerCapture(e.pointerId); } catch {}
       document.body.style.userSelect = "none";
       e.preventDefault();
     });
-    handle.addEventListener("pointermove", (e) => {
-      if (dragging) info.style.height = clamp(e.clientY) + "px";
+    divider.addEventListener("pointermove", (e) => {
+      if (dragging) cat.style.height = clamp(e.clientY) + "px";
     });
     const end = (e) => {
       if (!dragging) return;
       dragging = false;
       document.body.style.userSelect = "";
-      try { handle.releasePointerCapture(e.pointerId); } catch {}
+      try { divider.releasePointerCapture(e.pointerId); } catch {}
     };
-    handle.addEventListener("pointerup", end);
-    handle.addEventListener("pointercancel", end);
+    divider.addEventListener("pointerup", end);
+    divider.addEventListener("pointercancel", end);
   }
 
   // ── Apply settings ─────────────────────────────────────────────
@@ -325,7 +345,7 @@ HR.app = (function () {
     HR.settings.init();
 
     $("btnHome").addEventListener("click", () => {
-      HR.globe.home(); showCatalog();
+      HR.globe.home(); clearDetail();
       document.querySelectorAll(".fish-item.active").forEach((n) => n.classList.remove("active"));
     });
     $("btnImagery").addEventListener("click", () => {
@@ -336,12 +356,18 @@ HR.app = (function () {
     $("hideChat").addEventListener("click", () => toggleChat(false));
     $("collapseLeft").addEventListener("click", () => collapseLeft(true));
     $("expandLeft").addEventListener("click", () => collapseLeft(false));
-    $("detailBack").addEventListener("click", () => showCatalog());
-    initDetailResize();
+    // Back returns from a live-records overlay to the fish it was launched
+    // from; with nothing to return to it just clears the details section.
+    $("detailBack").addEventListener("click", () => {
+      if (detailReturn) selectFish(detailReturn);
+      else clearDetail();
+    });
+    initDetailDivider();
+    clearDetail(); // start with the "select a species" prompt
 
     $("fishInfo").addEventListener("click", (e) => {
       const live = e.target.closest("[data-live]");
-      if (live) { lookupSpecies(live.getAttribute("data-live")); return; }
+      if (live) { lookupSpecies(live.getAttribute("data-live"), { fromFishId: currentFishId }); return; }
       const ext = e.target.closest("[data-ext]");
       if (ext) { e.preventDefault(); HR.openExternal(ext.getAttribute("data-ext")); }
     });
@@ -359,7 +385,7 @@ HR.app = (function () {
 
   return {
     init, selectFish, lookupSpecies, runActions, saveState, applySettings,
-    toggleChat, showCatalog,
+    toggleChat, clearDetail,
   };
 })();
 
