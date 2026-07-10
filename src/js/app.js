@@ -174,6 +174,26 @@ HR.app = (function () {
   // Keep only route points that sit on water (after snapping); drop the rest.
   const waterOnly = (pts) => (pts || []).filter((p) => HR.geo.isWater(p.lat, p.lng));
 
+  // Thin the live-record dots so a densely-sampled species (e.g. octopus,
+  // ~160 records stacked into overlapping blobs) doesn't crowd the globe.
+  // Collapse points onto a grid — one dot per cell — widening the cell until
+  // we're under the cap; if a genuinely wide spread is still too dense,
+  // fall back to a uniform sample. Estimation still uses the full record set.
+  function thinOccurrences(points, cap = 90) {
+    if (!points || points.length <= cap) return points || [];
+    for (const step of [0.1, 0.25, 0.5, 1, 2, 4]) {
+      const seen = new Set(), out = [];
+      for (const p of points) {
+        const key = Math.round(p.lat / step) + "," + Math.round(p.lng / step);
+        if (seen.has(key)) continue;
+        seen.add(key); out.push(p);
+      }
+      if (out.length <= cap) return out;
+    }
+    const stride = Math.ceil(points.length / cap);
+    return points.filter((_, i) => i % stride === 0);
+  }
+
   // Decide whether monthly centroids form a route worth drawing. Too large
   // a span is scattered noise (global records averaging across continents);
   // too small means every month lands on the same spot (e.g. octopus, whose
@@ -214,8 +234,9 @@ HR.app = (function () {
     renderLiveInfo(p);
     HR.globe.clear();
 
-    // Live records → pins, pulled off any coastline they overshot.
-    const occ = HR.geo.snapPoints(p.occurrences, 200);
+    // Live records → pins, pulled off any coastline they overshot, then
+    // thinned so dense record clouds don't stack into an unreadable blob.
+    const occ = thinOccurrences(HR.geo.snapPoints(p.occurrences, 200));
     HR.globe.showOccurrences(occ);
 
     // If this species is in our curated atlas, show its clean, documented
