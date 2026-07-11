@@ -29,25 +29,38 @@ HR.app = (function () {
     try { localStorage.setItem(STATE_KEY, JSON.stringify(HR.state)); } catch {}
   }
 
-  // ── Left panel: swap between species list and fish detail ──────
+  // ── Left panel: species (top) and details (bottom) are stacked and
+  //    both always visible. Picking a fish fills the details section in
+  //    place; a draggable divider sets the split (see initDetailDivider). ─
   const $ = (id) => document.getElementById(id);
-  function showDetail() {
-    $("catalogView").hidden = true;
-    $("detailView").hidden = false;
-    // make sure the panel is open so the detail is visible
+  let currentFishId = null; // curated fish currently shown in details
+  let detailReturn = null;  // fish id to return to from a live overlay
+
+  function updateBack() {
+    const b = $("detailBack");
+    if (b) b.hidden = !detailReturn;
+  }
+  // Make sure the details section is on screen (open the left panel; on
+  // mobile the drawer overlaps chat, so bring it in front and scroll to it).
+  function revealDetail() {
     const ws = $("workspace");
     ws.classList.remove("left-collapsed");
     $("expandLeft").hidden = true;
-    // on mobile the panels overlap, so opening the detail closes chat
-    if (isMobile()) ws.classList.add("chat-hidden");
-  }
-  function showCatalog() {
-    $("detailView").hidden = true;
-    $("catalogView").hidden = false;
+    if (isMobile()) {
+      ws.classList.add("chat-hidden");
+      $("detailView").scrollIntoView({ block: "nearest" });
+    }
   }
   function fillDetail(html) {
     $("fishInfo").innerHTML = html;
-    showDetail();
+    revealDetail();
+  }
+  // Reset the details section to a prompt (home / clear actions).
+  function clearDetail() {
+    currentFishId = null;
+    detailReturn = null;
+    updateBack();
+    $("fishInfo").innerHTML = `<p class="detail-empty muted">Select a species above to see its details.</p>`;
   }
 
   // ── Rendering helpers ──────────────────────────────────────────
@@ -143,6 +156,9 @@ HR.app = (function () {
   function selectFish(id) {
     const fish = HR.fishById(id) || HR.findFish(id);
     if (!fish) return lookupSpecies(id);
+    currentFishId = fish.id;
+    detailReturn = null; // a fresh fish view — nothing to go back to
+    updateBack();
     HR.catalog.highlight(fish.id);
     renderFishInfo(fish);
     HR.globe.clear();
@@ -158,8 +174,32 @@ HR.app = (function () {
   // Keep only route points that sit on water (after snapping); drop the rest.
   const waterOnly = (pts) => (pts || []).filter((p) => HR.geo.isWater(p.lat, p.lng));
 
-  // A "route" that spans most of the planet is scattered noise, not a
-  // migration — averaged global records land all over the map.
+  // Thin the live-record dots so a densely-sampled species (e.g. octopus,
+  // ~160 records stacked into overlapping blobs) doesn't crowd the globe.
+  // Collapse points onto a grid — one dot per cell — widening the cell until
+  // we're under the cap; if a genuinely wide spread is still too dense,
+  // fall back to a uniform sample. Estimation still uses the full record set.
+  function thinOccurrences(points, cap = 90) {
+    if (!points || points.length <= cap) return points || [];
+    for (const step of [0.1, 0.25, 0.5, 1, 2, 4]) {
+      const seen = new Set(), out = [];
+      for (const p of points) {
+        const key = Math.round(p.lat / step) + "," + Math.round(p.lng / step);
+        if (seen.has(key)) continue;
+        seen.add(key); out.push(p);
+      }
+      if (out.length <= cap) return out;
+    }
+    const stride = Math.ceil(points.length / cap);
+    return points.filter((_, i) => i % stride === 0);
+  }
+
+  // Decide whether monthly centroids form a route worth drawing. Too large
+  // a span is scattered noise (global records averaging across continents);
+  // too small means every month lands on the same spot (e.g. octopus, whose
+  // 12 waypoints collapsed into ~2° so their month labels piled on top of
+  // each other) — that's a cluster, not a migration, so show only the
+  // record cloud.
   function plausibleRoute(pts) {
     if (!pts || pts.length < 3) return false;
     let a = 90, b = -90, c = 180, d = -180;
@@ -167,10 +207,16 @@ HR.app = (function () {
       a = Math.min(a, p.lat); b = Math.max(b, p.lat);
       c = Math.min(c, p.lng); d = Math.max(d, p.lng);
     }
-    return b - a < 90 && d - c < 140;
+    const latSpan = b - a, lngSpan = d - c;
+    return Math.max(latSpan, lngSpan) >= 5 && latSpan < 90 && lngSpan < 140;
   }
 
-  async function lookupSpecies(name) {
+  async function lookupSpecies(name, { fromFishId = null } = {}) {
+    // When launched from a curated fish's "Overlay real records" button we
+    // remember that fish so Back can return to it; list/agent lookups pass
+    // nothing, so Back stays hidden.
+    detailReturn = fromFishId;
+    updateBack();
     if (!HR.sources.online()) {
       fillDetail(`<div class="info-head"><h2>${cap(name)}</h2></div>
         <p class="muted">You're in <b>offline</b> mode, so I can't fetch live records.
@@ -188,8 +234,9 @@ HR.app = (function () {
     renderLiveInfo(p);
     HR.globe.clear();
 
-    // Live records → pins, pulled off any coastline they overshot.
-    const occ = HR.geo.snapPoints(p.occurrences, 200);
+    // Live records → pins, pulled off any coastline they overshot, then
+    // thinned so dense record clouds don't stack into an unreadable blob.
+    const occ = thinOccurrences(HR.geo.snapPoints(p.occurrences, 200));
     HR.globe.showOccurrences(occ);
 
     // If this species is in our curated atlas, show its clean, documented
@@ -223,8 +270,8 @@ HR.app = (function () {
         if (a.type === "showFish") selectFish(a.id || a.name);
         else if (a.type === "lookup") await lookupSpecies(a.name || a.id);
         else if (a.type === "flyTo") HR.globe.flyTo(a.lat, a.lng, a.altitude || 1.6, 1300);
-        else if (a.type === "clear") { HR.globe.clear(); showCatalog(); }
-        else if (a.type === "home") { HR.globe.home(); showCatalog(); }
+        else if (a.type === "clear") { HR.globe.clear(); clearDetail(); }
+        else if (a.type === "home") { HR.globe.home(); clearDetail(); }
       } catch (e) { console.warn("action failed", a, e); }
     }
   }
@@ -260,6 +307,38 @@ HR.app = (function () {
     if (!collapsed && isMobile()) ws.classList.add("chat-hidden");
   }
 
+  // ── Left panel: drag the divider to resize the species / details split.
+  //    The species (top) section takes an explicit, clamped height and the
+  //    details section fills the rest; the choice persists as you browse. ─
+  function initDetailDivider() {
+    const divider = $("detailDivider"), cat = $("catalogView"), panel = $("leftPanel");
+    if (!divider || !cat || !panel) return;
+    let dragging = false;
+    const clamp = (y) => {
+      const top = cat.getBoundingClientRect().top;
+      const maxH = panel.getBoundingClientRect().bottom - top - 150; // keep details usable
+      return Math.max(96, Math.min(y - top, maxH));
+    };
+    divider.addEventListener("pointerdown", (e) => {
+      dragging = true;
+      cat.classList.add("resized");
+      try { divider.setPointerCapture(e.pointerId); } catch {}
+      document.body.style.userSelect = "none";
+      e.preventDefault();
+    });
+    divider.addEventListener("pointermove", (e) => {
+      if (dragging) cat.style.height = clamp(e.clientY) + "px";
+    });
+    const end = (e) => {
+      if (!dragging) return;
+      dragging = false;
+      document.body.style.userSelect = "";
+      try { divider.releasePointerCapture(e.pointerId); } catch {}
+    };
+    divider.addEventListener("pointerup", end);
+    divider.addEventListener("pointercancel", end);
+  }
+
   // ── Apply settings ─────────────────────────────────────────────
   function applySettings() {
     HR.globe.setImagery(HR.state.imagery);
@@ -287,7 +366,7 @@ HR.app = (function () {
     HR.settings.init();
 
     $("btnHome").addEventListener("click", () => {
-      HR.globe.home(); showCatalog();
+      HR.globe.home(); clearDetail();
       document.querySelectorAll(".fish-item.active").forEach((n) => n.classList.remove("active"));
     });
     $("btnImagery").addEventListener("click", () => {
@@ -298,11 +377,18 @@ HR.app = (function () {
     $("hideChat").addEventListener("click", () => toggleChat(false));
     $("collapseLeft").addEventListener("click", () => collapseLeft(true));
     $("expandLeft").addEventListener("click", () => collapseLeft(false));
-    $("detailBack").addEventListener("click", () => showCatalog());
+    // Back returns from a live-records overlay to the fish it was launched
+    // from; with nothing to return to it just clears the details section.
+    $("detailBack").addEventListener("click", () => {
+      if (detailReturn) selectFish(detailReturn);
+      else clearDetail();
+    });
+    initDetailDivider();
+    clearDetail(); // start with the "select a species" prompt
 
     $("fishInfo").addEventListener("click", (e) => {
       const live = e.target.closest("[data-live]");
-      if (live) { lookupSpecies(live.getAttribute("data-live")); return; }
+      if (live) { lookupSpecies(live.getAttribute("data-live"), { fromFishId: currentFishId }); return; }
       const ext = e.target.closest("[data-ext]");
       if (ext) { e.preventDefault(); HR.openExternal(ext.getAttribute("data-ext")); }
     });
@@ -320,7 +406,7 @@ HR.app = (function () {
 
   return {
     init, selectFish, lookupSpecies, runActions, saveState, applySettings,
-    toggleChat, showCatalog,
+    toggleChat, clearDetail,
   };
 })();
 

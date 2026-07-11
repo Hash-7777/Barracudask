@@ -50,6 +50,15 @@ HR.sources = (function () {
   // species search and take the best accepted species.
   async function matchSpecies(name) {
     if (!online() || !name) return null;
+
+    // Prefer a common-name (vernacular) hit that is a fish. This rescues
+    // queries like "koi": GBIF's fuzzy scientific match sends it to a
+    // look-alike species epithet (the parasite "Myxobolus koi", 0 records),
+    // while a vernacular search resolves it to Cyprinus rubrofuscus.
+    const vhit = (await vernacularFish(name, { limit: 1 }))[0];
+    if (vhit)
+      return { gbifKey: vhit.key, canonicalName: vhit.scientific, rank: "SPECIES", vernacular: vhit.common, classKey: null };
+
     let usageKey = null, canonicalName = null, rank = null, classKey = null;
     try {
       const m = await getJSON(
@@ -261,7 +270,8 @@ HR.sources = (function () {
   // lampreys, hagfish, coelacanths).
   const NON_FISH_CLASS = /mammalia|aves|amphibia|reptilia|squamata|testudines|crocodyl|lepidosaur|archelosaur/i;
 
-  async function searchSpecies(q, { limit = 30 } = {}) {
+  // Full-text species search (matches on scientific names), fish only.
+  async function scientificSearch(q, { limit = 30 } = {}) {
     if (!online() || !q || q.trim().length < 2) return [];
     try {
       const data = await getJSON(
@@ -290,6 +300,61 @@ HR.sources = (function () {
     } catch {
       return [];
     }
+  }
+
+  // Common-name (vernacular) search → fish hits only. GBIF's default
+  // full-text search matches scientific epithets, so a common name like
+  // "koi" never surfaces the actual fish; this asks GBIF to match on
+  // vernacular names instead, then keeps only fishes whose English common
+  // name really contains the query.
+  async function vernacularFish(q, { limit = 10 } = {}) {
+    if (!online() || !q || q.trim().length < 2) return [];
+    const needle = q.trim().toLowerCase();
+    try {
+      const data = await getJSON(
+        `${GBIF}/species/search?q=${encodeURIComponent(q)}&qField=VERNACULAR&rank=SPECIES&status=ACCEPTED&limit=40`
+      );
+      const seen = new Set();
+      const out = [];
+      for (const r of data.results || []) {
+        const sci = r.canonicalName || r.scientificName;
+        if (!sci || seen.has(sci)) continue;
+        if (r.phylum !== "Chordata") continue;
+        if (r.class && NON_FISH_CLASS.test(r.class)) continue;
+        const vn = (r.vernacularNames || []).find(
+          (v) =>
+            (v.language || "").toLowerCase() === "eng" &&
+            (v.vernacularName || "").toLowerCase().includes(needle)
+        );
+        if (!vn) continue; // the query must really be this taxon's common name
+        seen.add(sci);
+        out.push({ scientific: sci, common: vn.vernacularName, key: r.nubKey || r.key, family: r.family || null });
+        if (out.length >= limit) break;
+      }
+      return out;
+    } catch {
+      return [];
+    }
+  }
+
+  // The list search the "All species · live" scope uses: common-name hits
+  // first (so "koi" → Cyprinus rubrofuscus), then scientific-name hits,
+  // deduped. Keeps the list consistent with the details lookup.
+  async function searchSpecies(q, { limit = 30 } = {}) {
+    if (!online() || !q || q.trim().length < 2) return [];
+    const [vern, sci] = await Promise.all([
+      vernacularFish(q, { limit: 8 }),
+      scientificSearch(q, { limit }),
+    ]);
+    const seen = new Set();
+    const out = [];
+    for (const r of [...vern, ...sci]) {
+      if (!r.scientific || seen.has(r.scientific)) continue;
+      seen.add(r.scientific);
+      out.push(r);
+      if (out.length >= limit) break;
+    }
+    return out;
   }
 
   return {
