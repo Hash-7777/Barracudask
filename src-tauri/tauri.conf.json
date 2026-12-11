@@ -10,7 +10,7 @@
   "identifier": "com.barracudask.app",
 
   "build": {
-    // Served straight from /src — no build step (Vite-free), like HashCortx.
+    // Served straight from /src: no build step, no bundler.
     "frontendDist": "../src"
   },
 
@@ -35,12 +35,15 @@
     "security": {
       // ── Content Security Policy ────────────────────────────────
       // connect-src groups (all fetched directly from JS):
-      //   • AI providers — full HashCortx roster (add a domain to enable one)
-      //   • Ollama       — local offline model (:11434/:11435/:1234/:8080)
-      //   • Fish data    — GBIF, OBIS, Wikipedia (CORS-open)
+      //   • AI providers that permit a request from a web page
+      //     (SambaNova and NVIDIA do not; the app sends theirs itself,
+      //     see src/commands/provider.rs, so they are not listed)
+      //   • Ollama and other local model apps on this computer
+      //   • Fish data: GBIF, OBIS, Wikipedia
+      //   • Ocean, weather and place search: Open-Meteo
       // img-src https: lets live species photos (Wikimedia) load.
-      // ⚠ Never use a wildcard (*) host in connect-src.
-      "csp": "default-src 'self' ipc: http://ipc.localhost; script-src 'self' 'unsafe-inline' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; connect-src 'self' https://api.anthropic.com https://api.openai.com https://openrouter.ai https://api.groq.com https://api.cerebras.ai https://api.together.xyz https://api.mistral.ai https://generativelanguage.googleapis.com https://api.sambanova.ai https://api.kimi.com https://api.kimi.ai https://api.moonshot.ai https://api.moonshot.cn https://api.deepseek.com https://integrate.api.nvidia.com http://localhost:11434 http://127.0.0.1:11434 http://*:11434 http://*:11435 http://*:1234 http://*:8080 https://api.gbif.org https://api.obis.org https://en.wikipedia.org"
+      // Never use a wildcard host in connect-src.
+      "csp": "default-src 'self' ipc: http://ipc.localhost; script-src 'self' 'unsafe-inline' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; connect-src 'self' ipc: http://ipc.localhost https://api.anthropic.com https://api.openai.com https://openrouter.ai https://api.groq.com https://api.cerebras.ai https://api.together.xyz https://api.mistral.ai https://generativelanguage.googleapis.com https://api.moonshot.ai https://api.moonshot.cn https://api.deepseek.com http://localhost:11434 http://127.0.0.1:11434 http://127.0.0.1:11435 http://127.0.0.1:1234 http://127.0.0.1:8080 http://localhost:1234 http://localhost:8080 http://*:11434 https://api.gbif.org https://api.obis.org https://en.wikipedia.org https://marine-api.open-meteo.com https://api.open-meteo.com https://geocoding-api.open-meteo.com"
     }
   },
 
@@ -55,8 +58,8 @@
       "icons/icon.ico"
     ],
     "category": "Education",
-    "shortDescription": "A living fishing atlas on a 3D globe",
-    "longDescription": "Barracudask — explore fish species, where to catch them, and their migration routes on an interactive 3D earth, guided by an AI fish specialist that flies the globe to show you what it's describing. Works online with your AI providers or fully offline with a local model and bundled data.",
+    "shortDescription": "A living fishing atlas on a 3D globe, with an AI fish specialist",
+    "longDescription": "Barracudask is a fishing atlas on a 3D earth. Ask its AI fish specialist about any fish, any spot or today's water, and it flies the globe to show you: documented migration routes, catch hotspots, real sighting records by month, the fish recorded around a coast, and live sea conditions. Works with your own AI provider keys, or fully offline with a local model and the built-in atlas.",
     "iOS": {
       "minimumSystemVersion": "14.0"
     },

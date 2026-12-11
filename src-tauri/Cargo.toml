@@ -5,10 +5,11 @@
 #   • src/          → JavaScript/HTML frontend (globe + UI + agent)
 #   • src-tauri/    → Rust backend (window, usage log, OS access)
 #
-# The backend is deliberately tiny. Following the HashCortx pattern,
-# API keys live in localStorage (not the OS keychain) and every
-# network call (AI providers + fish databases) is made from JS with
-# a CSP allowlist — so Rust needs almost no surface area here.
+# The backend is deliberately tiny. API keys live in localStorage (not
+# the OS keychain) and almost every network call (AI providers + fish
+# and ocean data) is made from JS under a CSP allowlist. The one
+# exception is the provider bridge, for the two providers that refuse
+# a request made from a web page.
 #
 # HOW TO UPDATE VERSIONS:
 #   cargo update            # minor bumps
@@ -44,5 +45,9 @@ tauri-plugin-opener = "2"
 serde      = { version = "1", features = ["derive"] }
 serde_json = "1"
 
-# Locates the home dir for the HashMeter usage log.
+# Locates the home dir for the usage log.
 dirs = "5"
+
+# HTTP for the provider bridge (src/commands/provider.rs). Blocking and
+# small; native-tls uses the operating system's certificates.
+ureq = { version = "3", default-features = false, features = ["native-tls"] }

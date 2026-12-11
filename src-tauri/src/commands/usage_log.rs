@@ -1,13 +1,12 @@
 // ==============================================================
-// Token-usage log — HashMeter ecosystem
+// Token-usage log
 //
 // Every model response appends ONE JSON line — token counts only,
 // never any message content — to:
 //   ~/.barracudask/usage.jsonl
 //
-// This matches the on-disk contract HashCortx and HashCerebrum
-// already write, so HashMeterAi can report Barracudask token usage as
-// MEASURED (not estimated). The line carries a UTC timestamp, the
+// It follows a shared usage.jsonl shape, so a local usage meter can
+// report Barracudask token usage as MEASURED (not estimated). The line carries a UTC timestamp, the
 // model id, and token/cost counts — nothing about the prompt or
 // answer. Do not rename fields without updating the consumers.
 //

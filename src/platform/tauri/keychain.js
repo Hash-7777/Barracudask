@@ -1,7 +1,7 @@
 // ==============================================================
 // platform/tauri/keychain.js
 //
-// API keys are stored in localStorage (same approach as HashCortx).
+// API keys are stored in localStorage, in the app's own WebKit storage.
 //
 // Why not the macOS Keychain: keychain items carry an ACL bound to
 // the binary's code signature. Each new build has a different
