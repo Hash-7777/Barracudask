@@ -7,21 +7,16 @@ on:
     branches: [main]
 
 jobs:
-  frontend:
-    name: Frontend syntax
+  checks:
+    name: Source checks
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - name: node --check every frontend JS file
-        run: |
-          set -e
-          for f in $(find src -name '*.js' -not -path '*/vendor/*'); do
-            echo "checking $f"
-            node --check "$f"
-          done
+      - name: npm run check
+        run: npm run check
 
   rust:
     name: Rust backend
@@ -42,5 +37,9 @@ jobs:
           workspaces: src-tauri
       - name: cargo check
         run: cargo check --manifest-path src-tauri/Cargo.toml
+      - name: cargo fmt
+        run: cargo fmt --manifest-path src-tauri/Cargo.toml -- --check
+      - name: cargo clippy
+        run: cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets -- -D warnings
       - name: cargo test
         run: cargo test --manifest-path src-tauri/Cargo.toml

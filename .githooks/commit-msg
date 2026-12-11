@@ -1,0 +1,47 @@
+#!/usr/bin/env bash
+#
+# Refuses a commit message that carries a picture typed as text, another
+# product's name, or an attribution trailer.
+#
+# A commit body is public the moment it is pushed and permanent. Marks in this
+# project are drawn as SVGs; in a message there is nowhere to draw, so it is
+# said in words. scripts/checks/no-emoji.mjs and no-names.mjs hold the same
+# rules for every file; this is the half a file check cannot see.
+#
+# Install (per clone — git does not carry hooks):
+#
+#   git config core.hooksPath .githooks
+#
+set -uo pipefail
+
+msg_file="$1"
+[ -f "$msg_file" ] || exit 0
+
+body="$(sed -e '/^#/d' -e '/^diff --git /,$d' "$msg_file")"
+root="$(git rev-parse --show-toplevel)"
+
+found="$(printf '%s' "$body" | node --input-type=module -e "
+import { BARRED } from '$root/scripts/checks/lib/barred-names.mjs';
+const MARKS = '✓✔✗✘✕✖✦✧★☆❯❮·•—–…→←↑↓';
+const PICTURE = new RegExp(\`(?![\${MARKS}])[\\\\u{1F000}-\\\\u{1FAFF}\\\\u{1F1E6}-\\\\u{1F1FF}\\\\u{2600}-\\\\u{27BF}\\\\u{2B00}-\\\\u{2BFF}\\\\u{FE0F}]\`, 'u');
+let text = '';
+process.stdin.on('data', (d) => { text += d; });
+process.stdin.on('end', () => {
+  text.split('\n').forEach((line, i) => {
+    const m = line.match(PICTURE);
+    if (m) console.log(\`line \${i + 1}: a picture typed as text: \${m[0]}\`);
+    for (const re of BARRED) if (re.test(line)) { console.log(\`line \${i + 1}: \${line.trim().slice(0, 70)}\`); break; }
+  });
+});
+" 2>&1)"
+
+if [ -n "$found" ]; then
+  {
+    printf '\nThis commit was refused. The message has:\n\n'
+    printf '%s\n' "$found" | sed 's/^/  /'
+    printf '\nNo emoji, no other product names and no attribution trailers. Nothing\n'
+    printf 'has been committed; `git commit` reopens the message for editing.\n'
+  } >&2
+  exit 1
+fi
+exit 0

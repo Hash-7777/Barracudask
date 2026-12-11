@@ -3,11 +3,20 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "description": "Barracudask — a living fishing atlas on a 3D globe with an AI fish specialist",
+  "description": "A 3D fishing atlas with an AI fish specialist that flies the globe as it answers",
   "scripts": {
     "tauri": "tauri",
     "dev": "tauri dev",
-    "build": "tauri build"
+    "build": "tauri build",
+    "check": "npm run check:syntax && npm run check:atlas && npm run check:agent && npm run check:no-emoji && npm run check:no-names && npm run check:secret-scan && npm run check:no-side-borders && npm run check:csp",
+    "check:syntax": "node scripts/checks/syntax.mjs",
+    "check:atlas": "node scripts/checks/atlas.mjs",
+    "check:agent": "node scripts/checks/agent.mjs",
+    "check:no-emoji": "node scripts/checks/no-emoji.mjs",
+    "check:no-names": "node scripts/checks/no-names.mjs",
+    "check:secret-scan": "node scripts/checks/secret-scan.mjs",
+    "check:no-side-borders": "node scripts/checks/no-side-borders.mjs",
+    "check:csp": "node scripts/checks/csp.mjs"
   },
   "devDependencies": {
     "@tauri-apps/cli": "^2"

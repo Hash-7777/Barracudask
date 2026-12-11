@@ -16,3 +16,13 @@ src-tauri/gen/
 
 # Local-only notes & rules — never committed (see COMMIT_RULES.local.md)
 *.local.md
+
+# Plans, handoffs and notes stay out of the repository
+*PLAN*.md
+*HANDOFF*
+*REMAINING*
+
+# Source art and built products
+/Barracudask black.JPG
+/Barracudask white.jpg
+*.dmg
