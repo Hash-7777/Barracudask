@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="420" viewBox="0 0 1200 420" role="img" aria-label="The fish specialist's run">
+  <style>
+    .card { fill: #0b1626; stroke: #24405e; stroke-width: 1.2; }
+    .hi { fill: #0e2035; stroke: #38bdf8; stroke-width: 1.4; }
+    .t { font: 600 17px -apple-system, "Segoe UI", Inter, sans-serif; fill: #e9f1fb; }
+    .s { font: 400 13px -apple-system, "Segoe UI", Inter, sans-serif; fill: #8ba3c2; }
+    .k { font: 600 11px -apple-system, "Segoe UI", Inter, sans-serif; fill: #5ce6f2; letter-spacing: 0.08em; }
+    .ln { stroke: #3a5f86; stroke-width: 1.6; fill: none; }
+    .lb { stroke: #38bdf8; stroke-width: 1.6; fill: none; }
+  </style>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10z" fill="#3a5f86"/></marker>
+    <marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10z" fill="#38bdf8"/></marker>
+  </defs>
+  <rect width="1200" height="420" rx="18" fill="#060b13"/>
+
+  <rect class="card" x="40" y="150" width="190" height="96" rx="12"/>
+  <text class="k" x="60" y="178">YOU</text>
+  <text class="t" x="60" y="204">A question</text>
+  <text class="s" x="60" y="226">"What can I catch here?"</text>
+
+  <rect class="hi" x="300" y="130" width="250" height="136" rx="12"/>
+  <text class="k" x="322" y="158">MODEL</text>
+  <text class="t" x="322" y="184">Your provider</text>
+  <text class="s" x="322" y="206">13 cloud providers or Ollama</text>
+  <text class="s" x="322" y="226">failover · current model</text>
+  <text class="s" x="322" y="246">up to 7 turns · Stop</text>
+
+  <rect class="card" x="640" y="40" width="250" height="150" rx="12"/>
+  <text class="k" x="662" y="68">TOOLS</text>
+  <text class="s" x="662" y="94">show_fish · lookup_species</text>
+  <text class="s" x="662" y="116">search_species · find_place</text>
+  <text class="s" x="662" y="138">fish_near · fishing_conditions</text>
+  <text class="s" x="662" y="160">mark_spots · show_month</text>
+  <text class="s" x="662" y="180">fly_to · reset_globe</text>
+
+  <rect class="card" x="640" y="230" width="250" height="140" rx="12"/>
+  <text class="k" x="662" y="258">DATA</text>
+  <text class="s" x="662" y="284">Curated atlas, 25 species</text>
+  <text class="s" x="662" y="306">GBIF · OBIS records</text>
+  <text class="s" x="662" y="328">Wikipedia · Open-Meteo</text>
+  <text class="s" x="662" y="350">land map check</text>
+
+  <rect class="card" x="960" y="150" width="200" height="96" rx="12"/>
+  <text class="k" x="980" y="178">GLOBE</text>
+  <text class="t" x="980" y="204">You see it</text>
+  <text class="s" x="980" y="226">routes · spots · records</text>
+
+  <path class="ln" d="M230 198 H296" marker-end="url(#a)"/>
+  <path class="lb" d="M550 175 C595 175 600 115 636 115" marker-end="url(#b)"/>
+  <path class="ln" d="M765 190 V226" marker-end="url(#a)"/>
+  <path class="ln" d="M636 300 C590 300 590 230 554 230" marker-end="url(#a)"/>
+  <path class="lb" d="M890 115 C930 115 925 185 956 185" marker-end="url(#b)"/>
+  <text class="s" x="560" y="150">calls</text>
+  <text class="s" x="560" y="290">results</text>
+  <text class="s" x="905" y="140">draws</text>
+</svg>

@@ -68,8 +68,8 @@
   <text x="826" y="160" class="s" font-size="12.5">services the app casts out to</text>
 
   <rect class="node" x="826" y="322" width="228" height="94" rx="11"/><text class="t" x="844" y="356">AI providers</text><text class="s" x="844" y="380">Groq · OpenAI · Gemini…</text><text class="s" x="844" y="400" font-size="12">+ local Ollama (offline)</text>
-  <rect class="node" x="826" y="496" width="228" height="90" rx="11"/><text class="t" x="844" y="530">Species data</text><text class="s" x="844" y="554">GBIF · OBIS</text><text class="s" x="844" y="573" font-size="12">Wikipedia photo + blurb</text>
-  <rect class="node" x="826" y="702" width="228" height="74" rx="11"/><text class="t" x="844" y="734">HashMeterAi</text><text class="s" x="844" y="756" font-size="12">reads usage.jsonl</text>
+  <rect class="node" x="826" y="496" width="228" height="90" rx="11"/><text class="t" x="844" y="530">Species data</text><text class="s" x="844" y="554">GBIF · OBIS · Wikipedia</text><text class="s" x="844" y="573" font-size="12">Open-Meteo sea + weather</text>
+  <rect class="node" x="826" y="702" width="228" height="74" rx="11"/><text class="t" x="844" y="734">Usage log</text><text class="s" x="844" y="756" font-size="12">~/.barracudask/usage.jsonl</text>
 
   <!-- clean horizontal casts to the open water (aligned, no crossings) -->
   <line x1="768" y1="369" x2="822" y2="369" stroke="#5aa0cf" stroke-width="2.2" marker-end="url(#right)"/>

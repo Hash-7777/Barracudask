@@ -1,177 +1,150 @@
 <div align="center">
 
-<img src=".github/assets/banner.svg" alt="Barracudask — a living fishing atlas on a 3D globe" width="100%" />
+<img src="src-tauri/icons/128x128@2x.png" width="104" alt="Barracudask">
 
-<br/>
+# Barracudask
 
-**A living fishing atlas on a 3D globe — with an AI fish specialist that swims the earth to show you what it's describing.**
+### Ask any fish. Watch the ocean answer.
 
-[![License](https://img.shields.io/badge/license-Apache--2.0-34f5c5?style=flat-square)](LICENSE)
-[![Platforms](https://img.shields.io/badge/platforms-macOS%20|%20Windows%20|%20Linux%20|%20iOS-38bdf8?style=flat-square)](#run-it-on-every-platform)
-[![Built with Tauri v2](https://img.shields.io/badge/built%20with-Tauri%20v2-0a1a2b?style=flat-square)](https://tauri.app)
-[![Frontend](https://img.shields.io/badge/frontend-vanilla%20JS%20·%20no%20build%20step-8ba3c2?style=flat-square)](docs/ARCHITECTURE.md)
-[![Data](https://img.shields.io/badge/data-local--first-34f5c5?style=flat-square)](#your-keys-your-machine)
+A 3D fishing atlas with an AI fish specialist that flies the globe as it talks:<br>
+migration routes, catch spots, real sighting records and today's water, on your keys or fully offline.
 
-</div>
+**Version 0.1.0 is an early preview: still under development, not a stable release.**
 
----
-
-Cast a question about any fish — what it is, where to catch it, how far it roams — and Barracudask's specialist answers **and** takes the wheel of the globe: the earth spins over, glowing arcs trace the migration route, and pins drop on the catch spots. You don't just read the answer off a page — you watch it swim.
-
-Built in the HashCortx / HashCerebrum family: **Tauri v2**, **vanilla JS (no build step)**, local-first, your keys never leave your boat.
-
-## Contents
-
-- [What's in the net](#whats-in-the-net)
-- [How the magic works](#how-the-magic-works)
-- [Run it on every platform](#run-it-on-every-platform)
-- [Give the specialist a brain](#give-the-specialist-a-brain)
-- [Architecture](#architecture)
-- [Project structure](#project-structure)
-- [An honest note on migration routes](#an-honest-note-on-migration-routes)
-- [Contributing](#contributing)
-- [License & credits](#license--credits)
-
-## What's in the net
-
-- **3D earth** (globe.gl / Three.js) with day (Blue Marble) and night-lights imagery — all bundled, renders fully offline, no signal required.
-- **Fish specialist agent** — a grounded AI that hands back a plain-English answer plus *globe actions* (swim here, draw this route, drop these pins). Powered by your choice of provider, or a local Ollama model.
-- **Curated atlas** — **24** well-known sport and food fish with facts, catch hotspots, and real migration routes (bluefin tuna's Atlantic crossing, the European eel's run to the Sargasso, salmon homing up their birth rivers, cod to Lofoten…), sorted by the water they swim in.
-- **Live lookups** — ask about *any* other species and Barracudask reels in real records from **GBIF** + **OBIS**, a photo and a blurb from **Wikipedia**, drops pins where it's actually been caught on camera, and sketches an **estimated** seasonal route from those records.
-- **Online *and* offline** — flip the switch in Settings. Offline runs on bundled data + a local model (perfect when you're miles past the last cell tower); online opens up live databases and cloud AI.
-- **Responsive** — the three-column desktop deck folds down to a full-screen globe with slide-in drawers on phones and tablets, so it rides in your pocket too.
-
-## How the magic works
-
-The agent is told to end every reply with a small JSON block of globe actions. `app.js` parses it, strips it from the visible text, and runs it on the globe — so the words and the earth stay hooked together on the same line.
-
-<div align="center">
-
-<img src=".github/assets/action-protocol.svg" alt="The action protocol: the specialist appends a JSON action block that app.js runs on the globe" width="96%" />
+<a href="https://github.com/Hash-7777/Barracudask/releases"><img alt="Download" src="https://img.shields.io/badge/Download%20preview-238636?style=flat-square&logo=apple&logoColor=ffffff"></a>
+<a href="https://github.com/Hash-7777/Barracudask/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/Hash-7777/Barracudask/actions/workflows/ci.yml/badge.svg"></a>
+<img alt="Apache-2.0" src="https://img.shields.io/badge/Apache--2.0-2d333b?style=flat-square">
+<img alt="macOS Apple Silicon" src="https://img.shields.io/badge/macOS%20Apple%20Silicon-2d333b?style=flat-square&logo=apple&logoColor=c9d1d9">
+<img alt="Built with Tauri v2" src="https://img.shields.io/badge/Tauri%20v2-2d333b?style=flat-square&logo=tauri&logoColor=c9d1d9">
+<img alt="Version 0.1.0 preview" src="https://img.shields.io/badge/v0.1.0%20preview-2d333b?style=flat-square">
 
 </div>
 
-```json
-{ "actions": [ { "type": "showFish", "id": "atlantic-bluefin-tuna" } ] }
-```
+<br>
 
-| Action | What it does |
-| --- | --- |
-| `showFish` | Focus a curated species — swim over, draw its route (or catch spots if it stays home) |
-| `lookup` | Any fish not in the atlas — reel in live GBIF/OBIS records + a photo, pin them and estimate a route |
-| `flyTo` | Steer the camera to a place the specialist mentions |
-| `clear` / `home` | Haul in the routes and pins / return to the spinning earth |
+<img src="docs/assets/screenshots/globe.jpg" alt="Barracudask showing the Atlantic bluefin tuna: its documented migration from the Gulf of Mexico along the US coast, across the Atlantic to the Bay of Biscay and into the Mediterranean, with the species list on the left and the fish specialist on the right" width="100%">
 
-## Run it on every platform
+<br>
 
-Barracudask is a Tauri v2 desktop app that also targets iOS and Android. You need **Rust** (`cargo`) and **Node** rigged up first.
+<table>
+<tr><td width="28%" valign="top"><b>An agent that shows its work</b></td><td valign="top">Ask in plain words. The specialist calls real tools, you watch each step, and the globe moves to what it found: a route, a coastline's fish, the waves at a spot.</td></tr>
+<tr><td width="28%" valign="top"><b>Every fish on Earth</b></td><td valign="top">25 hand-checked species work offline. Any other fish is one search away, with live records from GBIF and OBIS and a photo from Wikipedia.</td></tr>
+<tr><td width="28%" valign="top"><b>Real places, real data</b></td><td valign="top">Records are drawn exactly where they were logged. Curated catch spots are checked against a land map, so sea fish sit in the sea. The agent never makes up coordinates.</td></tr>
+<tr><td width="28%" valign="top"><b>Today's water</b></td><td valign="top">Waves, swell, sea temperature, current, wind, sunrise, sunset and moon phase for any spot, from Open-Meteo.</td></tr>
+<tr><td width="28%" valign="top"><b>Your keys, your machine</b></td><td valign="top">No account, no server, no tracking. Thirteen AI providers on your own keys, or Ollama for a specialist that runs with no signal at all.</td></tr>
+</table>
+
+## What you can ask
+
+| You ask | The specialist | The globe |
+| --- | --- | --- |
+| *Show me the bluefin tuna's migration* | Reads the atlas entry | Flies over and draws the documented route |
+| *What can I catch near Hurghada?* | Finds the place, lists the fish recorded there | Outlines the searched area |
+| *How is the water in the Florida Keys right now?* | Reads waves, wind, sea temperature, moon | Pins the spot |
+| *Where are lionfish seen in August?* | Looks up live records, filters to August | Shows every August record |
+| *Is the European eel endangered?* | Answers from the atlas, with its IUCN status | Draws its journey to the Sargasso Sea |
+
+## The fish specialist
+
+The specialist is an agent, not a chat box. It has ten tools and decides which to use:
+
+- **show_fish** and **lookup_species** draw a fish on the globe and hand the model the facts: size, depth, temperature, status, baits, season, records by month and the countries with most records.
+- **find_place**, **fish_near** and **fishing_conditions** turn a place name into coordinates, the fish recorded around it, and its sea and weather right now.
+- **search_species**, **mark_spots**, **show_month**, **fly_to** and **reset_globe** narrow a name, pin places, filter records and move the camera.
+
+Around the model, the app keeps the run honest:
+
+- **You see every step.** Each tool appears in the chat as it runs, then a check or a warning.
+- **Stop works at once.** Press Stop or Escape and the run ends.
+- **It fails over.** If a provider is down, rate-limited or refuses a key, the next provider you have a key for answers, and the reply says so.
+- **Its models stay current.** Unless you pick one, the app reads each provider's live model list and chooses a current model, and picks again if a model is retired.
+- **It works with small models too.** A model that cannot call tools gets a simpler protocol automatically, and the globe still follows.
+- **It has rules.** Answer from tool results, name the source, say when a route is approximate, mention threatened species and local fishing rules, and never invent a coordinate.
+
+With no provider at all, a local mode still shows any atlas fish and looks up any other fish live.
+
+<img src="docs/assets/screenshots/live.jpg" alt="Live records for the great barracuda: its photo and summary in the details panel, and real sighting records drawn around Florida, the Bahamas and the Caribbean" width="100%">
+
+## Accurate by design
+
+- **Facts from the sources.** Sizes and weights follow FishBase, conservation status follows the IUCN Red List.
+- **Coordinates checked.** `npm run check` tests every curated catch spot and route point of a sea or sea-run fish against the app's own land map. Lake fish and river points are marked as such.
+- **Records drawn as recorded.** Live dots are never moved or snapped. Records at (0, 0), a common placeholder, are dropped.
+- **No guessed migrations.** Monthly record centres mostly follow where people fish and log sightings, not where fish swim, so the app does not draw routes from them. Documented routes come from the atlas; for every other fish you see the records and can filter them by month.
+- **The right fish for a common name.** "Pike" means *Esox lucius*, not a pike killifish: common-name matches are ranked by how exactly the name fits and by how many records each species has.
+
+## Install
+
+**macOS (Apple Silicon).** Download the DMG from the [releases page](https://github.com/Hash-7777/Barracudask/releases) and drag Barracudask to Applications. The preview is not notarised: on first launch, right-click the app, choose **Open**, then **Open** again. If macOS still refuses:
 
 ```bash
-npm install          # one-time: fetches the Tauri CLI
-npm run tauri dev    # launch the desktop app (first run compiles Rust once, ~a minute)
-npm run tauri build  # produce a native installer for your OS
+xattr -dr com.apple.quarantine /Applications/Barracudask.app
 ```
+
+**Windows, Linux and Intel Macs.** Build from source, below.
+
+Then open **Settings**, pick a provider, paste a key, press **Test**. Groq, Gemini, Cerebras, Mistral and OpenRouter have free tiers. For a fully offline specialist, install [Ollama](https://ollama.com), pull a model that calls tools (for example `qwen3` or `llama3.1`), and choose **Ollama** in Settings.
 
 <details>
-<summary><b>Per-platform prerequisites &amp; output</b></summary>
+<summary><b>Build from source</b></summary>
 
-<br/>
-
-| Platform | Prerequisites | Build output |
-| --- | --- | --- |
-| **macOS** | Xcode Command Line Tools | `.dmg` / `.app` |
-| **Windows** | Microsoft C++ Build Tools · WebView2 (preinstalled on Win 11) | `.msi` / `.exe` |
-| **Linux** | `webkit2gtk-4.1`, `libappindicator`, `librsvg`, build essentials | `.deb` / `.rpm` / `.AppImage` |
-| **iOS** | Xcode + an Apple developer account | `.ipa` (via `tauri ios`) |
-
-**Linux (Debian/Ubuntu) dependencies:**
+<br>
 
 ```bash
-sudo apt install libwebkit2gtk-4.1-dev build-essential curl wget file \
-  libxdo-dev libssl-dev libayatana-appindicator3-dev librsvg2-dev
+git clone https://github.com/Hash-7777/Barracudask.git
+cd Barracudask
+npm install
+npm run tauri dev      # develop
+npm run tauri build    # package
 ```
 
-**iOS / Android (mobile-ready).** The bundle identifier and the full iOS/Android icon sets are already aboard, and the Tauri config declares both mobile targets. Scaffold and run the native projects when you have a build environment:
+Needs Node 18+ and Rust via `rustup`, plus the Tauri v2 system libraries for your platform. Before a pull request, run what CI runs:
 
 ```bash
-npm run tauri ios init      # generates the Xcode project (needs Xcode)
-npm run tauri ios dev       # run on a simulator or device
-
-npm run tauri android init  # generates the Android Studio project
-npm run tauri android dev
+npm run check                                     # atlas, agent, privacy and style checks
+cargo test --manifest-path src-tauri/Cargo.toml   # Rust tests
 ```
+
+Tauri v2 · Rust · vanilla JavaScript with no bundler, served as written · globe.gl and Three.js.
+[Architecture](docs/ARCHITECTURE.md) · [Security](SECURITY.md) · [Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md)
 
 </details>
 
-### Your keys, your machine
+## Providers
 
-Barracudask is local-first. Provider API keys are stowed in the app's local storage on your machine — never uploaded, never committed. Live species data comes straight from the public databases (GBIF, OBIS, Wikipedia). With no provider set, the app still works in **local mode** from the bundled atlas, no strings attached.
+| Kind | Providers |
+| --- | --- |
+| Free tiers | Groq · Google Gemini · Cerebras · Mistral · OpenRouter |
+| Paid | OpenAI · Anthropic · DeepSeek · Together AI · Moonshot (Kimi) · SambaNova · NVIDIA |
+| On your computer | Ollama, and other local model apps on ports 1234 and 8080 |
 
-## Give the specialist a brain
+Choose **Automatic** and the first provider with a key answers, with the others as failover. SambaNova and NVIDIA refuse requests made from a web page, so the app sends theirs itself, to fixed addresses only.
 
-Open **Settings** and pick your bait:
+## Privacy, stated plainly
 
-- **A provider key** — Groq, Google Gemini, OpenRouter, Cerebras, SambaNova, Together, Mistral, DeepSeek, OpenAI, Anthropic, Moonshot / Kimi, or NVIDIA NIM. **13 providers**, keys kept local.
-- **Ollama (offline)** — set the host (default `http://127.0.0.1:11434`) and a model you've pulled. No key, fully private, works dead offline.
+- **No Barracudask server.** Requests go from your computer straight to the services you use, and every allowed address is listed in the app's Content Security Policy.
+- **Keys stay local,** in the app's own storage, and go only to the provider they belong to. They are not encrypted beyond your user account.
+- **The usage log holds numbers only:** time, model and token counts, in `~/.barracudask/usage.jsonl`. Never what you asked or what was answered.
+- **Offline means offline.** Set connectivity to Offline and the app uses only the built-in atlas and your local model.
 
-Adding another provider is a one-entry cast in [`src/js/data/providers.js`](src/js/data/providers.js) plus its host in the CSP — see [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
+Details in [SECURITY.md](SECURITY.md).
 
-## Architecture
+## FAQ
 
-Vanilla JS, one global `HR.*` namespace, **no bundler** — the frontend is served straight from `src/`. The code is split into small, single-purpose modules so the atlas and the provider roster can grow without any one file swelling into a whale.
+**Is it free?** Yes, Apache-2.0. You pay your AI provider directly, or nothing with a free tier or a local model.
 
-<div align="center">
+**Does it work without internet?** The 25 atlas species, the globe and a local model do. Live records, places and conditions need a connection.
 
-<img src=".github/assets/architecture.svg" alt="Barracudask architecture: presentation, core, data, platform bridge and Rust backend" width="98%" />
+**Which systems?** macOS on Apple Silicon is built and used. Windows and Linux build from source; the layout also adapts to phone-sized screens, and mobile builds are planned.
 
-</div>
+**Is it finished?** No. 0.1.0 is a preview: expect rough edges, and please report them.
 
-Full module map and the "how to add a fish / provider / globe action" guides live in **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)**.
+**Where does the data come from?** [GBIF](https://www.gbif.org), [OBIS](https://obis.org), [Wikipedia](https://www.wikipedia.org), [Open-Meteo](https://open-meteo.com), and for the atlas, FishBase and the IUCN Red List. Earth imagery: Solar System Scope (CC BY 4.0).
 
-## Project structure
-
-```
-src/                      frontend (served directly, no bundler)
-  index.html              three-column shell: catalog · globe · chat
-  main.js                 intro splash + Tauri window-state restore
-  assets/brand/           the barracuda logo (app + icon source)
-  css/styles.css          deep-sea theme + responsive drawers
-  platform/               HR.* runtime (Tauri vs browser), keychain
-  js/
-    data/
-      fish/               curated atlas, split by habitat (+ registry)
-      providers.js        the 13-provider AI registry
-      sources.js          GBIF / OBIS / Wikipedia live layer
-    globe.js              globe.gl wrapper — fly-to, arcs, pins
-    agent/
-      prompt.js           system prompt + globe-action protocol
-      index.js            multi-provider LLM transport + orchestration
-    ui/                   catalog · chat · settings · icons
-    app.js                orchestrator (state, action executor, layout)
-  vendor/                 globe.gl + bundled 8K earth textures (offline)
-src-tauri/                Rust backend (window, HashMeter usage log)
-```
-
-## An honest note on migration routes
-
-Fish facts and "where to catch them" are well charted by data. Clean, *tracked* migration routes only exist for a handful of famous swimmers — those are drawn as **documented** routes. For everyone else, Barracudask sketches an **estimated** route from where the fish actually turns up through the seasons, and labels it plainly as an estimate. It never dresses up a guess as a tracked path — no red herrings.
-
-## Contributing
-
-New hands on deck are welcome. Please read **[CONTRIBUTING.md](CONTRIBUTING.md)** for the workflow and coding conventions, and mind the **[Code of Conduct](CODE_OF_CONDUCT.md)**. Snagged a security issue? See **[SECURITY.md](SECURITY.md)**.
-
-## License &amp; credits
-
-Released under the **[Apache License 2.0](LICENSE)**.
-
-- **Logo:** the Barracudask barracuda is original artwork, **hand-drawn by the project's author**.
-- Globe rendering: [globe.gl](https://github.com/vasturiano/globe.gl) + [Three.js](https://threejs.org) (MIT).
-- Earth textures: NASA Blue Marble / night lights.
-- Data: [GBIF](https://www.gbif.org), [OBIS](https://obis.org), and [Wikipedia](https://www.wikipedia.org). Please respect each source's terms.
+<br>
 
 <div align="center">
-<br/>
-<img src=".github/assets/logo.svg" alt="Barracudask" width="76" />
-<br/>
-<sub>Barracudask — see the fish, not just read about them.</sub>
+
+[Releases](https://github.com/Hash-7777/Barracudask/releases) · [Report a bug](https://github.com/Hash-7777/Barracudask/issues/new/choose) · [Architecture](docs/ARCHITECTURE.md) · [Changelog](CHANGELOG.md)
+
 </div>

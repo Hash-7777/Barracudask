@@ -35,28 +35,26 @@ edit files under `src/` and reload.
   shape is documented in `src/js/data/fish/registry.js`.
 - **Add an AI provider** — one entry in `src/js/data/providers.js` plus its host in the CSP
   (`src-tauri/tauri.conf.json`).
-- **Add a globe action** — a case in `HR.app.runActions()` and a line in the system prompt.
+- **Add an agent tool** — a definition and a runner in `src/js/agent/tools.js`, plus a line in `describe()`.
 
 Each is a one-file change by design — see the "How to add things" section of the
 architecture doc.
 
 ## Verifying your change
 
-There is no npm test step. Before opening a pull request, run the same checks CI runs:
+Install the hooks once per clone, then run what CI runs:
 
 ```bash
-# 1. Every frontend JS file parses
-for f in $(find src -name '*.js' -not -path '*/vendor/*'); do node --check "$f"; done
-
-# 2. The Rust backend compiles and its tests pass
-cargo check --manifest-path src-tauri/Cargo.toml
-cargo test  --manifest-path src-tauri/Cargo.toml
-
-# 3. The app actually launches and the change works
-npm run tauri dev
+git config core.hooksPath .githooks
+npm run check                                     # atlas, agent, privacy and style checks
+cargo test --manifest-path src-tauri/Cargo.toml   # Rust tests
+npm run tauri dev                                 # and look at the change in the app
 ```
 
-For data or logic changes, add a small parity/logic check where it makes sense.
+`npm run check` covers: every JavaScript file parses; every curated species is well formed
+and every sea point is on water; the agent's run in every provider shape; no emoji, no
+secrets or private addresses, no one-sided coloured borders; every fetched host is in the
+CSP.
 
 ## Pull requests
 

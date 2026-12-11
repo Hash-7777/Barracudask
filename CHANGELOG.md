@@ -6,6 +6,48 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-11
+
+First public preview. Still under development, not a stable release.
+
+### Added
+- The fish specialist is now an agent with ten tools: show an atlas fish, look up any fish
+  live, search species, find a place, list the fish recorded near a place, read sea and
+  weather conditions, pin spots, filter records by month, move the camera, reset.
+- Native tool calling for OpenAI-compatible providers, Anthropic, Gemini and Ollama, with
+  each step shown in the chat as it runs, and a Stop button (Escape).
+- Failover to the next provider with a key, and automatic choice of a current model from
+  each provider's live list.
+- A text protocol for models without tool calling, chosen automatically.
+- Live sea and weather conditions and moon phase for any spot (Open-Meteo), place search,
+  and the fish recorded around a coast (OBIS).
+- Live records by month: exact monthly counts across all records, and a month filter.
+- The great barracuda joins the atlas (25 species).
+- SambaNova and NVIDIA work again, sent by the app to fixed addresses.
+- Settings: Automatic provider, Test, a link to get a key, model list.
+- Checks: atlas against the land map, agent run per provider shape, no emoji, no secrets,
+  no one-sided borders, CSP coverage; pre-commit and commit-msg hooks.
+
+### Changed
+- Live records are drawn exactly where they were recorded, never moved.
+- Live species no longer get routes guessed from monthly record centres, which followed
+  observers rather than fish.
+- Common names resolve to the species people mean, ranked by exactness and record count.
+- Live data requests are fewer, queued, retried after rate limits, and cached.
+- Corrected Atlantic bluefin tuna size (458 cm, 684 kg) and brown trout weight (50 kg).
+- Corrected coordinates for the Strait of Gibraltar, the bluefin's Balearic spawning
+  grounds, the swordfish's Caribbean spawning waters, the Hudson River, and the brown
+  trout, largemouth bass, Nile perch, northern pike and common carp hotspots.
+- Gemini keys travel in a header, not in the address.
+
+### Fixed
+- Each question was sent to the model twice.
+- Text from live sources and models is escaped before it is shown.
+- A personal network address was removed from the Ollama presets.
+- Phone-width layout keeps every top-bar control on screen.
+
+## [0.0.2] - 2026-07-10 (unreleased build)
+
 ### Added
 - The original, hand-drawn Barracudask barracuda logo wired through the app UI, the splash,
   and the full app-icon set (desktop `.icns` / `.ico` / PNGs plus iOS and Android launcher
@@ -58,7 +100,7 @@ All notable changes to this project are documented here. The format is based on
   `agent/prompt.js` (system prompt + globe-action protocol) and `agent/index.js` (provider
   transport). `HR.agent`'s public surface is unchanged.
 
-## [0.1.0]
+## [0.0.1] - 2026-07-07 (unreleased build)
 
 ### Added
 - Initial Barracudask build: a 3D fishing atlas on a globe.gl earth, an AI fish specialist

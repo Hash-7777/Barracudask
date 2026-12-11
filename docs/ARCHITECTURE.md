@@ -1,117 +1,107 @@
 # Architecture
 
-Barracudask is a **Tauri v2** desktop app with a **vanilla-JavaScript** frontend and
-a thin **Rust** backend. There is **no bundler and no build step** for the frontend —
-the files in `src/` are served exactly as written. This is a deliberate choice shared
-with the HashCortx / HashCerebrum apps: it keeps the code inspectable, dependency-free,
-and instant to iterate on.
+Barracudask is a **Tauri v2** desktop app with a **vanilla JavaScript** frontend and a
+small **Rust** backend. The frontend has no bundler and no build step: the files in
+`src/` are served exactly as written.
 
 <div align="center">
 <img src="../.github/assets/architecture.svg" alt="Barracudask architecture" width="96%" />
 </div>
 
-## The `HR.*` namespace
+## One namespace, a fixed load order
 
-Every module attaches to one global object, `window.HR`. There are no ES-module
-imports; instead, `index.html` loads plain `<script>` tags in a deliberate order and
-each file does:
-
-```js
-window.HR = window.HR || {};
-HR.something = ...;
-```
-
-Feature code never touches Tauri APIs directly — it goes through `HR.*` (for example
-`HR.invoke`, `HR.openExternal`, `HR.usageLog`), so the same frontend also runs in a
-plain browser for preview.
-
-## Layers
-
-| Layer | Files | Responsibility |
-| --- | --- | --- |
-| **Presentation** | `index.html`, `js/ui/*` | The three-panel shell, the SVG icon sprite, and the catalog / chat / settings views. |
-| **Core** | `js/app.js`, `js/globe.js`, `js/agent/*` | State, the globe wrapper, and the AI specialist. `app.js` is the orchestrator and the sole executor of globe actions. |
-| **Data** | `js/data/fish/*`, `js/data/providers.js`, `js/data/sources.js` | The curated atlas, the AI provider registry, and the live GBIF/OBIS/Wikipedia layer. |
-| **Platform bridge** | `platform/*` | Runtime detection (Tauri vs web) and the key store. |
-| **Backend** | `src-tauri/` | The native window and the measured token-usage log. |
-
-## Load order (`index.html`)
-
-Order matters because there are no imports. The current order is:
+Every module attaches to one global, `window.HR`. There are no imports: `index.html`
+loads plain `<script>` tags in order, and each file does `window.HR = window.HR || {}`.
+Feature code never calls Tauri directly; it goes through `HR.invoke`, `HR.openExternal`
+and `HR.usageLog`, so the same frontend also runs in a plain browser for preview.
 
 ```
-vendor/globe.gl.min.js
-platform/index.js          → HR.isTauri, HR.invoke, HR.openExternal, HR.usageLog
-platform/tauri/keychain.js → HR.keychain
-js/ui/icons.js             → HR.icon, the SVG sprite
-js/data/fish/pelagic.js        ┐
-js/data/fish/reef-demersal.js  │ each appends species to HR.FISH
-js/data/fish/diadromous.js     │
-js/data/fish/freshwater.js     ┘
-js/data/fish/registry.js   → HR.fishById, HR.findFish, HR.fishDirectory
-js/data/sources.js         → HR.sources
-js/data/providers.js       → HR.PROVIDERS, HR.PROVIDER_ORDER
-js/globe.js                → HR.globe
-js/agent/prompt.js         → HR.agentProtocol (systemPrompt, extractActions)
-js/agent/index.js          → HR.agent (reads HR.PROVIDERS + HR.agentProtocol)
+vendor/globe.gl.min.js        the 3D globe (globe.gl, Three.js bundled)
+platform/index.js             HR.esc, HR.isTauri, HR.invoke, HR.openExternal, HR.usageLog
+platform/tauri/keychain.js    HR.keychain (keys in localStorage)
+js/ui/icons.js                HR.icon, the SVG sprite
+js/data/fish/*.js             the curated atlas, one file per habitat
+js/data/fish/registry.js      HR.fishById, HR.findFish
+js/data/sources.js            HR.sources: GBIF, OBIS, Wikipedia, Open-Meteo
+js/data/providers.js          HR.PROVIDERS, HR.PROVIDER_ORDER
+js/geo.js                     HR.geo: land map, centre on the sphere, distance
+js/globe.js                   HR.globe: routes, hotspots, records, places, areas
+js/agent/prompt.js            HR.agentProtocol: system prompts, text protocol
+js/agent/transport.js         HR.transport: one request per provider shape
+js/agent/models.js            HR.models: choosing a current model
+js/agent/tools.js             HR.agentTools: tool definitions and runners
+js/agent/index.js             HR.agent: the run, failover, local mode
 js/ui/catalog.js, chat.js, settings.js
-js/app.js                  → HR.app (boots everything)
-main.js                    → intro splash + window restore
+js/app.js                     HR.app: state, details panel, the only code that draws
+main.js                       window size and position, intro splash
 ```
 
-Two rules follow from this:
+## The fish specialist
 
-- **Providers and the prompt module load before `agent/index.js`**, because the agent
-  reads `HR.PROVIDERS` and `HR.agentProtocol` when its IIFE runs.
-- **The fish habitat files load before `registry.js`** is not required (the lookups run
-  lazily), but is kept for readability.
+<div align="center">
+<img src="../.github/assets/agent.svg" alt="The specialist's run: a question goes to the model with ten tools; tool calls run in the app and draw on the globe; results go back to the model until it answers" width="96%" />
+</div>
 
-## The globe-action protocol
+A question becomes a run of up to seven model turns (`js/agent/index.js`):
 
-The specialist and the globe stay in sync through a tiny contract, defined in
-`js/agent/prompt.js` and executed in `js/app.js`:
+1. The model gets the system prompt (`prompt.js`), the last twelve turns, the question,
+   and the ten tool definitions (`tools.js`).
+2. When it calls tools, each runs in the app, draws on the globe through `HR.app`, and
+   returns compact JSON. The chat shows each step as it runs.
+3. The results go back and the model continues, until it answers in text.
 
-1. The system prompt grounds the model on `HR.fishDirectory()` and instructs it to end
-   every reply with a fenced ```` ```json { "actions": [...] } ```` block.
-2. `HR.agentProtocol.extractActions()` pulls that block out and returns the visible text
-   plus the parsed actions.
-3. `HR.app.runActions()` executes them: `showFish`, `lookup`, `flyTo`, `clear`, `home`.
+`transport.js` translates the neutral conversation into each provider's shape:
+OpenAI-compatible function tools, Anthropic `tool_use` and `tool_result` blocks, Gemini
+`functionDeclarations` (replaying the model's own signed parts), and Ollama tools. Its
+errors say whether to try another provider, retry without tools, or pick another model.
 
-See [the action-protocol diagram](../.github/assets/action-protocol.svg) for the flow.
+- **Failover:** a provider that fails with a network error, 408, 409, 429, 5xx, 401 or 403
+  hands the question to the next provider with a key, up to three.
+- **Models:** unless one is set in Settings, `models.js` reads the provider's live model
+  list, prefers current tool-capable models, and keeps the choice for a week. A "model not
+  found" answer drops the choice and picks again once.
+- **No tool calling:** the model is retried at once with the text protocol (a trailing
+  fenced json block of globe actions), and remembered.
+- **Stop:** every request takes the run's AbortSignal.
+- **Local mode:** with no provider, an atlas fish is shown from the atlas and any other
+  short fish name is looked up live.
+
+`scripts/checks/agent.mjs` runs the real agent files against a scripted model in each
+provider shape and holds all of the above.
+
+## Data
+
+- **Atlas** (`js/data/fish/`): 25 species. Facts follow FishBase and the IUCN Red List.
+  Routes are `known` (documented), `estimated` (approximate, labelled so) or `resident`.
+  `scripts/checks/atlas.mjs` checks the shape and ranges, and checks every point of a
+  sea or sea-run fish against the land map; river points carry `river: true`.
+- **Live records** (`js/data/sources.js`): a name is resolved through GBIF (common names
+  ranked by exactness, then by record count; fish only). Records come from one summary
+  request (exact counts per month and country) plus four pages spread through all
+  records, drawn exactly where they were recorded. OBIS is the fallback for marine
+  species. Requests go out at most two at a time per host, retry after a 429, and are
+  cached for 15 minutes.
+- **Places and water:** Open-Meteo geocoding, marine and weather APIs; moon phase is
+  computed locally. "Fish near" is an OBIS checklist over a square around the point.
+- **Land map** (`src/vendor/assets/land-mask.png`, 3600 x 1800): read in a canvas by
+  `geo.js` and by `scripts/checks/lib/land-mask.mjs` in Node.
+
+## Backend (`src-tauri/`)
+
+Two commands:
+
+- `usage_log_append` appends one line of metadata (time, model, token counts) to
+  `~/.barracudask/usage.jsonl`.
+- `provider_bridge` sends requests for SambaNova and NVIDIA, whose servers refuse a
+  request from a web page. The page names a provider and a route; the address is fixed
+  in Rust, redirects are not followed, the key and body are checked, the reply is capped.
+
+Every other request is made from the page, and every host is listed in `connect-src` in
+`src-tauri/tauri.conf.json`. `scripts/checks/csp.mjs` fails if a fetched host is missing.
 
 ## How to add things
 
-### Add a fish
-
-Drop one object into the matching habitat file under `src/js/data/fish/` — `pelagic.js`,
-`reef-demersal.js`, `diadromous.js`, or `freshwater.js` (the file is chosen by the fish's
-`category`). The full field shape is documented at the top of
-`src/js/data/fish/registry.js`. Nothing else needs to change — the catalog, the agent's
-grounding directory, and lookups all read `HR.FISH`.
-
-### Add an AI provider
-
-Add one entry to `HR.PROVIDERS` in `src/js/data/providers.js` (label, `kind`, `keyName`,
-`base`, optional `modelsUrl`, `defaultModel`), add its id to `HR.PROVIDER_ORDER`, and add
-its host to `connect-src` in the CSP in `src-tauri/tauri.conf.json`. It then appears in
-Settings automatically. If it speaks a new dialect, add a `call…` transport in
-`src/js/agent/index.js` and a branch in `ask()`.
-
-### Add a globe action
-
-Add a `case` in `HR.app.runActions()` (`src/js/app.js`) and document the new action in the
-system prompt in `src/js/agent/prompt.js` so the model knows it exists.
-
-## Backend
-
-The Rust side is intentionally tiny (`src-tauri/src/`): it opens the window and exposes a
-single custom command, `usage_log_append`, which writes **token counts only** (never any
-message content) to `~/.barracudask/usage.jsonl`. That on-disk contract matches HashCortx
-and HashCerebrum so **HashMeterAi** can report Barracudask usage as *measured* rather than
-estimated. Do not rename its fields without updating the consumers.
-
-## No-build, offline-first
-
-The 8K earth textures and `globe.gl` are vendored under `src/vendor/`, so the globe
-renders with no network. Live species data and cloud AI are additive — the app is fully
-usable offline with the bundled atlas and a local Ollama model.
+- **A fish:** one object in the matching habitat file. Run `npm run check`.
+- **A provider:** one entry in `js/data/providers.js` and its host in the CSP.
+- **A tool:** a definition and a runner in `js/agent/tools.js`, a line in `describe()`,
+  and a rule in the tools prompt if the model needs one.
