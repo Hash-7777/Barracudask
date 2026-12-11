@@ -7,6 +7,16 @@
 
 window.HR = window.HR || {};
 
+// Escape text before it goes into HTML. Every name, summary and label
+// that comes from a live source or a model passes through this.
+HR.esc = (s) =>
+  String(s == null ? "" : s)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+
 HR.isTauri = !!(window.__TAURI__ || window.__TAURI_INTERNALS__);
 HR.isWeb = !HR.isTauri;
 
@@ -26,7 +36,7 @@ HR.openExternal = (url) => {
 };
 
 // Token-usage log — one measured record per model response to
-// ~/.barracudask/usage.jsonl so HashMeterAi can count Barracudask usage
+// ~/.barracudask/usage.jsonl, so a local usage meter can count it
 // accurately. Best-effort + metadata-only; a failure never disturbs
 // a chat.
 HR.usageLog = {

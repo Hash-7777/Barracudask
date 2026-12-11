@@ -58,6 +58,7 @@ HR.geo = (function () {
     return data[(y * W + x) * 4] < 128; // black = water
   }
   function isWater(lat, lng) {
+    if (!data) return true;
     const [x, y] = toPx(lat, lng);
     return pxWater(x, y);
   }
@@ -96,6 +97,29 @@ HR.geo = (function () {
     return { lat, lng, moved: false }; // truly landlocked within maxKm
   }
 
+  // Centre of a set of points on the sphere. A plain average of longitudes
+  // is wrong across the 180th meridian (170 and -170 average to 0, the far
+  // side of the earth), so the points are averaged as 3D unit vectors.
+  function centroid(points) {
+    const pts = (points || []).filter((p) => Number.isFinite(p.lat) && Number.isFinite(p.lng));
+    if (!pts.length) return null;
+    let x = 0, y = 0, z = 0;
+    const t = Math.PI / 180;
+    for (const p of pts) {
+      x += Math.cos(p.lat * t) * Math.cos(p.lng * t);
+      y += Math.cos(p.lat * t) * Math.sin(p.lng * t);
+      z += Math.sin(p.lat * t);
+    }
+    x /= pts.length; y /= pts.length; z /= pts.length;
+    return {
+      lat: Math.atan2(z, Math.sqrt(x * x + y * y)) / t,
+      lng: Math.atan2(y, x) / t,
+      // 1 when every point coincides, near 0 when they are spread over the
+      // whole globe: how meaningful the centre is.
+      tightness: Math.sqrt(x * x + y * y + z * z),
+    };
+  }
+
   // Snap an array of {lat,lng,...} points, preserving their other fields.
   function snapPoints(points, maxKm) {
     return (points || []).map((p) => {
@@ -111,7 +135,7 @@ HR.geo = (function () {
   }
 
   return {
-    isWater, snapToWater, snapPoints,
+    isWater, snapToWater, snapPoints, centroid, distanceKm: haversine,
     whenReady: (f) => (ready ? f() : waiters.push(f)),
     get ready() { return ready; },
   };
