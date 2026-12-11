@@ -48,14 +48,14 @@ HR.FISH = (HR.FISH || []).concat([
     },
     hotspots: [
       {
-        name: "Florida lakes",
-        lat: 28.5,
-        lng: -81.5
+        name: "Lake Okeechobee, Florida",
+        lat: 26.95,
+        lng: -80.83
       },
       {
         name: "Lake Fork, Texas",
-        lat: 32.8,
-        lng: -95.55
+        lat: 32.85,
+        lng: -95.58
       }
     ],
     migration: {
@@ -106,8 +106,8 @@ HR.FISH = (HR.FISH || []).concat([
       },
       {
         name: "Lake Nasser, Egypt",
-        lat: 22.7,
-        lng: 32
+        lat: 22.6,
+        lng: 31.75
       }
     ],
     migration: {
@@ -154,14 +154,14 @@ HR.FISH = (HR.FISH || []).concat([
     },
     hotspots: [
       {
-        name: "Scandinavian lakes",
-        lat: 60.5,
-        lng: 15
+        name: "Lake Siljan, Sweden",
+        lat: 60.85,
+        lng: 14.75
       },
       {
-        name: "Canadian Shield lakes",
-        lat: 52,
-        lng: -95
+        name: "Reindeer Lake, Canada",
+        lat: 57.3,
+        lng: -102.3
       }
     ],
     migration: {
@@ -263,14 +263,14 @@ HR.FISH = (HR.FISH || []).concat([
     },
     hotspots: [
       {
-        name: "European rivers & lakes",
-        lat: 47.5,
-        lng: 8.5
+        name: "Lake Balaton, Hungary",
+        lat: 46.83,
+        lng: 17.73
       },
       {
-        name: "Danube basin",
-        lat: 45.4,
-        lng: 20
+        name: "Danube Delta, Romania",
+        lat: 45.1,
+        lng: 29.3
       }
     ],
     migration: {

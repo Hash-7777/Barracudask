@@ -20,8 +20,8 @@ HR.FISH = (HR.FISH || []).concat([
     water: "saltwater",
     category: "pelagic",
     iucn: "LC",
-    maxLengthCm: 300,
-    maxWeightKg: 250,
+    maxLengthCm: 458,
+    maxWeightKg: 684,
     depthM: [
       0,
       985
@@ -31,7 +31,7 @@ HR.FISH = (HR.FISH || []).concat([
       30
     ],
     diet: "Herring, mackerel, sardines, squid, crustaceans",
-    summary: "A giant, warm-blooded ocean sprinter that can top 250 kg and cross the Atlantic. Prized by anglers and sushi markets alike, it spawns in warm seas and feeds in cold northern waters.",
+    summary: "A giant, warm-blooded ocean sprinter that can top 600 kg and cross the Atlantic. Prized by anglers and sushi markets alike, it spawns in warm seas and feeds in cold northern waters.",
     angling: {
       methods: [
         "Trolling",
@@ -55,7 +55,7 @@ HR.FISH = (HR.FISH || []).concat([
       {
         name: "Strait of Gibraltar",
         lat: 35.95,
-        lng: -5.6
+        lng: -5.45
       },
       {
         name: "Nova Scotia shelf",
@@ -99,12 +99,12 @@ HR.FISH = (HR.FISH || []).concat([
         {
           name: "Strait of Gibraltar",
           lat: 35.95,
-          lng: -5.6
+          lng: -5.45
         },
         {
-          name: "Mediterranean (spawning)",
-          lat: 38.5,
-          lng: 6,
+          name: "Balearic Sea (spawning)",
+          lat: 39.3,
+          lng: 2.8,
           month: "May–Jul"
         }
       ]
@@ -238,9 +238,9 @@ HR.FISH = (HR.FISH || []).concat([
       note: "Descends to 500–800 m to feed by day, rises at night; also moves toward temperate feeding grounds in warm months.",
       route: [
         {
-          name: "Tropical spawning waters",
-          lat: 22.2,
-          lng: -77.7,
+          name: "Caribbean spawning waters",
+          lat: 16,
+          lng: -75,
           month: "Spring"
         },
         {

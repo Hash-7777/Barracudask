@@ -275,5 +275,39 @@ HR.FISH = (HR.FISH || []).concat([
         }
       ]
     }
-  }
+  },
+  {
+    id: "great-barracuda",
+    common: "Great Barracuda",
+    scientific: "Sphyraena barracuda",
+    family: "Sphyraenidae — barracudas",
+    water: "saltwater",
+    category: "reef",
+    iucn: "LC",
+    maxLengthCm: 200,
+    maxWeightKg: 50,
+    depthM: [0, 100],
+    tempC: [20, 31],
+    diet: "Fish: jacks, grunts, mullet, needlefish, small tunas; some squid",
+    summary: "The silver torpedo of warm seas: a long-jawed ambush hunter that hangs motionless over reefs and flats, then strikes at up to 58 km/h. Found in tropical and subtropical waters worldwide, and a favourite light-tackle target on the flats.",
+    angling: {
+      methods: ["Casting tube lures", "Topwater plugs", "Live bait", "Fly fishing"],
+      baits: ["Needlefish", "Ballyhoo", "Mullet", "Long green tube lures"],
+      seasons: "All year in the tropics; best on the Florida flats in winter",
+      difficulty: "Intermediate",
+    },
+    hotspots: [
+      { name: "Florida Keys flats", lat: 24.55, lng: -81.4 },
+      { name: "Great Bahama Bank", lat: 24.5, lng: -78.6 },
+      { name: "Belize Barrier Reef", lat: 17.3, lng: -87.85 },
+      { name: "Red Sea, Hurghada", lat: 27.25, lng: 33.95 },
+    ],
+    migration: {
+      migratory: false,
+      confidence: "resident",
+      pattern: "Resident reef and flats predator",
+      note: "Adults keep to a home reef or flat; young grow up in mangroves and seagrass, then move out to reefs and deeper water as they grow.",
+      route: [],
+    },
+  },
 ]);

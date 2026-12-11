@@ -304,8 +304,9 @@ HR.FISH = (HR.FISH || []).concat([
       },
       {
         name: "Hudson River",
-        lat: 41.1,
-        lng: -73.5
+        lat: 41.07,
+        lng: -73.88,
+        river: true
       }
     ],
     migration: {
@@ -572,7 +573,7 @@ HR.FISH = (HR.FISH || []).concat([
     category: "anadromous",
     iucn: "LC",
     maxLengthCm: 140,
-    maxWeightKg: 20,
+    maxWeightKg: 50,
     depthM: [
       0,
       70
@@ -598,9 +599,10 @@ HR.FISH = (HR.FISH || []).concat([
     },
     hotspots: [
       {
-        name: "Scottish & Welsh rivers",
-        lat: 52.5,
-        lng: -4.2
+        name: "River Teifi, Wales",
+        lat: 52.08,
+        lng: -4.66,
+        river: true
       },
       {
         name: "Scandinavian coasts",
@@ -615,21 +617,23 @@ HR.FISH = (HR.FISH || []).concat([
       note: "The sea-run form migrates to coastal waters to feed and returns to its natal river to spawn; resident brown trout do not migrate.",
       route: [
         {
-          name: "Natal river",
-          lat: 52.5,
-          lng: -4.2,
+          name: "Natal river (Teifi)",
+          lat: 52.08,
+          lng: -4.66,
+          river: true,
           month: "Smolt: spring"
         },
         {
-          name: "Coastal feeding",
-          lat: 53.5,
-          lng: -4.6,
+          name: "Cardigan Bay feeding",
+          lat: 52.35,
+          lng: -4.4,
           month: "Summer"
         },
         {
-          name: "Return to river",
-          lat: 52.5,
-          lng: -4.2,
+          name: "Return to the Teifi",
+          lat: 52.08,
+          lng: -4.66,
+          river: true,
           month: "Autumn"
         }
       ]
