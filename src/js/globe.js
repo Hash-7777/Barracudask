@@ -27,14 +27,15 @@ HR.globe = (function () {
     known: ["#7bffe6", "#35ccff"],
     estimated: ["#ffd257", "#ff9a2e"],
     hotspot: "#ff7a59",
-    occurrence: "#67e8f9",
+    occurrence: "#8ff3ff",
+    place: "#dcefff",
     label: "rgba(230,246,255,0.95)",
   };
 
   let world = null;
   let el = null;
   let focused = false;
-  let imagery = "night";
+  let imagery = "day";
 
   function fitSize() {
     if (world && el) world.width(el.clientWidth).height(el.clientHeight);
@@ -144,7 +145,10 @@ HR.globe = (function () {
   }
 
   function flyTo(lat, lng, altitude = 1.6, ms = 1300) {
-    if (world) world.pointOfView({ lat, lng, altitude }, ms);
+    if (!world || !Number.isFinite(lat) || !Number.isFinite(lng)) return;
+    world.controls().autoRotate = false;
+    // Never closer than the zoom clamp allows (minDistance 145 = altitude 0.45).
+    world.pointOfView({ lat, lng, altitude: Math.max(0.45, Math.min(3.2, altitude || 1.6)) }, ms);
   }
 
   // Each segment is one clean, flat line hugging the surface, with a
@@ -243,17 +247,51 @@ HR.globe = (function () {
     return ctr;
   }
 
-  function showOccurrences(points) {
+  // Live records, drawn exactly where they were recorded. The camera only
+  // moves when asked: changing the month filter must not throw the view.
+  function showOccurrences(points, { fly = true } = {}) {
     if (!world) return;
-    world.pointsData((points || []).map((p) => ({ lat: p.lat, lng: p.lng, color: COLOR.occurrence, r: 0.15, alt: 0.006 })));
-    // a gentle cyan pulse over where the records cluster
-    if (points && points.length) {
-      const c = centreOf(points);
-      world.ringsData([
-        { lat: c.lat, lng: c.lng, maxR: 6.5, period: 2200, col: [103, 232, 249], a: 0.5 },
-        { lat: c.lat, lng: c.lng, maxR: 3.6, period: 1500, col: [103, 232, 249], a: 0.4 },
-      ]);
-    } else world.ringsData([]);
+    focused = true;
+    world.controls().autoRotate = false;
+    world.pointsData((points || []).map((p) => ({ lat: p.lat, lng: p.lng, color: COLOR.occurrence, r: 0.24, alt: 0.008 })));
+    if (fly && points && points.length) {
+      const ctr = centreOf(points);
+      flyTo(ctr.lat, ctr.lng, spreadAltitude(points), 1500);
+    }
+  }
+
+  // Named places (from place search or the agent's tool results), as pins
+  // with a single quiet sonar ring.
+  function showPlaces(spots, { fly = true } = {}) {
+    if (!world || !spots || !spots.length) return;
+    focused = true;
+    world.controls().autoRotate = false;
+    const labels = spots.map((h) => ({ lat: h.lat, lng: h.lng, name: h.name, size: 0.95, dot: 0.45, color: COLOR.place }));
+    world.labelsData(world.labelsData().filter((d) => !d.place).concat(labels.map((l) => ({ ...l, place: true }))));
+    world.ringsData(spots.map((h) => ({ lat: h.lat, lng: h.lng, maxR: 3.4, period: 1600, col: [180, 220, 255], a: 0.7 })));
+    if (fly) {
+      const ctr = centreOf(spots);
+      flyTo(ctr.lat, ctr.lng, spots.length > 1 ? spreadAltitude(spots) : 0.9, 1500);
+    }
+  }
+
+  // The square searched for "fish near here", as a thin outline.
+  function showArea(lat, lng, radiusKm, label) {
+    if (!world) return;
+    focused = true;
+    world.controls().autoRotate = false;
+    const dLat = radiusKm / 111.32;
+    const dLng = radiusKm / (111.32 * Math.max(0.05, Math.cos((lat * Math.PI) / 180)));
+    const c = [[lat - dLat, lng - dLng], [lat - dLat, lng + dLng], [lat + dLat, lng + dLng], [lat + dLat, lng - dLng]];
+    world.arcsData(c.map((a, i) => {
+      const b = c[(i + 1) % 4];
+      return { startLat: a[0], startLng: a[1], endLat: b[0], endLng: b[1], altitude: 0.002,
+        color: ["rgba(180,220,255,0.85)", "rgba(180,220,255,0.85)"], stroke: 0.35, dashLength: 1, dashGap: 0, speed: 0 };
+    }));
+    world.labelsData([{ lat, lng, name: label || "Search area", size: 0.9, dot: 0.4, color: COLOR.place }]);
+    world.ringsData([{ lat, lng, maxR: 2.6, period: 1800, col: [180, 220, 255], a: 0.6 }]);
+    world.pointsData([]);
+    flyTo(lat, lng, Math.max(0.45, Math.min(1.6, radiusKm / 120)), 1500);
   }
 
   function clear() {
@@ -273,7 +311,7 @@ HR.globe = (function () {
   }
 
   return {
-    init, setImagery, flyTo, drawRoute, showHotspots, showOccurrences, clear, home,
+    init, setImagery, flyTo, drawRoute, showHotspots, showOccurrences, showPlaces, showArea, clear, home,
     get instance() { return world; },
     get isFocused() { return focused; },
   };

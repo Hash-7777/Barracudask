@@ -56,7 +56,7 @@
             </div>
             <div class="search-wrap">
               <svg class="ico search-ico"><use href="#bk-search"/></svg>
-              <input id="catalogSearch" class="search" placeholder="Search any fish…" />
+              <input id="catalogSearch" class="search" placeholder="Search featured…" aria-label="Search species" />
             </div>
             <div class="seg" id="catalogScope">
               <button data-scope="curated" class="seg-btn active" type="button">Featured</button>
@@ -87,11 +87,11 @@
             <svg class="ico"><use href="#bk-chevron-right"/></svg>
           </button>
 
-          <div class="globe-legend">
-            <span><i class="dot known"></i> documented route</span>
-            <span><i class="dot est"></i> estimated route</span>
-            <span><i class="dot hot"></i> catch spot</span>
-            <span><i class="dot occ"></i> live record</span>
+          <div class="globe-legend" aria-label="Map key">
+            <span><svg class="lg" viewBox="0 0 22 8" aria-hidden="true"><path d="M1 4h20" stroke="#5ce6f2" stroke-width="2" stroke-linecap="round"/></svg> documented route</span>
+            <span><svg class="lg" viewBox="0 0 22 8" aria-hidden="true"><path d="M1 4h20" stroke="#ffb547" stroke-width="2" stroke-linecap="round" stroke-dasharray="4 3"/></svg> approximate route</span>
+            <span><svg class="lg" viewBox="0 0 22 12" aria-hidden="true"><circle cx="11" cy="6" r="4.2" fill="none" stroke="#ff7a59" stroke-width="1.6"/><circle cx="11" cy="6" r="1.4" fill="#ff7a59"/></svg> catch spot</span>
+            <span><svg class="lg" viewBox="0 0 22 12" aria-hidden="true"><circle cx="7" cy="7" r="1.5" fill="#67e8f9"/><circle cx="12" cy="4" r="1.5" fill="#67e8f9"/><circle cx="16" cy="8" r="1.5" fill="#67e8f9"/></svg> live record</span>
           </div>
 
           <svg class="compass" viewBox="0 0 60 60" aria-hidden="true">
@@ -106,11 +106,12 @@
         <aside class="side right" id="rightPanel">
           <div class="panel-head">
             <h2>Fish specialist</h2>
+            <button id="clearChat" class="mini-btn" title="New conversation"><svg class="ico"><use href="#bk-trash"/></svg></button>
             <button id="hideChat" class="mini-btn" title="Hide chat"><svg class="ico"><use href="#bk-x"/></svg></button>
           </div>
           <div id="chatMessages" class="messages"></div>
           <form id="chatForm" class="composer">
-            <textarea id="chatInput" rows="1" placeholder="Ask about any fish…"></textarea>
+            <textarea id="chatInput" rows="1" placeholder="Ask about any fish, spot or season…" aria-label="Message the fish specialist"></textarea>
             <button id="chatSend" type="submit" class="send" title="Send"><svg class="ico"><use href="#bk-send"/></svg></button>
           </form>
         </aside>
@@ -132,14 +133,14 @@
             <label><input type="radio" name="conn" value="online" /> Online</label>
             <label><input type="radio" name="conn" value="offline" /> Offline</label>
           </div>
-          <p class="set-hint">Offline uses only bundled data + a local model — great out on the water.</p>
+          <p class="set-hint">Offline uses only the built-in atlas and a local model: no signal needed out on the water.</p>
         </div>
 
         <div class="set-section">
           <label class="set-label">Globe imagery</label>
           <div class="radio-row">
-            <label><input type="radio" name="imagery" value="night" /> Night lights</label>
             <label><input type="radio" name="imagery" value="day" /> Blue marble</label>
+            <label><input type="radio" name="imagery" value="night" /> Night lights</label>
           </div>
         </div>
 
@@ -155,7 +156,6 @@
                 <option value="">Presets…</option>
                 <option value="http://127.0.0.1:11434">Local · 11434</option>
                 <option value="http://localhost:11434">localhost · 11434</option>
-                <option value="http://192.168.1.107:11434">LAN · 11434</option>
                 <option value="http://127.0.0.1:11435">Local · 11435</option>
                 <option value="http://127.0.0.1:1234">LM Studio · 1234</option>
                 <option value="http://127.0.0.1:8080">llama.cpp · 8080</option>
@@ -166,18 +166,21 @@
           <div id="setKeyRow" class="set-row">
             <label class="set-sub" for="setKey">API key <span id="setKeyStatus" class="key-status">…</span></label>
             <div class="set-inline">
-              <input id="setKey" type="password" class="set-input" placeholder="Paste key…" autocomplete="off" />
+              <input id="setKey" type="password" class="set-input" placeholder="Paste key…" autocomplete="off" spellcheck="false" />
               <button id="setSaveKey" class="btn-sm" type="button">Save key</button>
             </div>
+            <a id="setKeyLink" class="set-link" href="#" hidden>Get a key</a>
           </div>
 
           <label class="set-sub" for="setModel">Model</label>
           <div class="set-inline">
-            <input id="setModel" class="set-input" list="setModelList" placeholder="(default)" />
-            <button id="setLoadModels" class="btn-sm" type="button">Load</button>
+            <input id="setModel" class="set-input" list="setModelList" placeholder="Automatic: a current model" spellcheck="false" />
+            <button id="setLoadModels" class="btn-sm" type="button">List</button>
+            <button id="setTest" class="btn-sm" type="button">Test</button>
           </div>
           <datalist id="setModelList"></datalist>
-          <p class="set-hint">Keys are stored locally on this Mac (localStorage), never uploaded.</p>
+          <p id="setTestOut" class="set-hint test-out" aria-live="polite"></p>
+          <p class="set-hint">Keys stay on this computer, in the app's own storage, and go only to the provider they belong to.</p>
         </div>
 
         <div class="modal-foot">
@@ -201,6 +204,9 @@
     <script src="js/geo.js"></script>
     <script src="js/globe.js"></script>
     <script src="js/agent/prompt.js"></script>
+    <script src="js/agent/transport.js"></script>
+    <script src="js/agent/models.js"></script>
+    <script src="js/agent/tools.js"></script>
     <script src="js/agent/index.js"></script>
     <script src="js/ui/catalog.js"></script>
     <script src="js/ui/chat.js"></script>

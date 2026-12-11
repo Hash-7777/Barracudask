@@ -1,9 +1,13 @@
 // ==============================================================
 // app.js — Orchestrator
 //
-// Holds app state, boots the globe + UI, executes the agent's globe
-// actions, renders fish detail (in the LEFT panel, so it never covers
-// the globe), and wires the panel toggles.
+// Holds app state, boots the globe + UI, renders fish details in the left
+// panel (so they never cover the globe), wires the panel toggles, and is
+// the one place that draws on the globe for both the person and the agent.
+//
+// Coordinates are drawn exactly as they are held: curated points are
+// checked against the land map by scripts/checks/atlas.mjs, and live
+// records are drawn where they were recorded, never nudged.
 // ==============================================================
 
 window.HR = window.HR || {};
@@ -15,7 +19,7 @@ HR.app = (function () {
   const DEFAULTS = {
     connectivity: "auto",
     imagery: "day",
-    provider: "groq",
+    provider: "auto",
     model: "",
     ollamaHost: "http://127.0.0.1:11434",
   };
@@ -29,66 +33,67 @@ HR.app = (function () {
     try { localStorage.setItem(STATE_KEY, JSON.stringify(HR.state)); } catch {}
   }
 
-  // ── Left panel: species (top) and details (bottom) are stacked and
-  //    both always visible. Picking a fish fills the details section in
-  //    place; a draggable divider sets the split (see initDetailDivider). ─
   const $ = (id) => document.getElementById(id);
+  const esc = HR.esc;
   let currentFishId = null; // curated fish currently shown in details
   let detailReturn = null;  // fish id to return to from a live overlay
+  let liveView = null;      // { profile, month } for the live month filter
 
   function updateBack() {
     const b = $("detailBack");
     if (b) b.hidden = !detailReturn;
   }
   // Make sure the details section is on screen (open the left panel; on
-  // mobile the drawer overlaps chat, so bring it in front and scroll to it).
-  function revealDetail() {
+  // mobile the drawer overlaps chat, so bring it in front).
+  function revealDetail({ quiet = false } = {}) {
     const ws = $("workspace");
+    if (isMobile()) {
+      if (quiet) return; // the agent is talking: keep the chat in front
+      ws.classList.add("chat-hidden");
+    }
     ws.classList.remove("left-collapsed");
     $("expandLeft").hidden = true;
-    if (isMobile()) {
-      ws.classList.add("chat-hidden");
-      $("detailView").scrollIntoView({ block: "nearest" });
-    }
+    const d = $("detailView");
+    if (d && isMobile()) d.scrollIntoView({ block: "nearest" });
   }
-  function fillDetail(html) {
+  function fillDetail(html, opts) {
     $("fishInfo").innerHTML = html;
-    revealDetail();
+    $("fishInfo").scrollTop = 0;
+    revealDetail(opts);
   }
-  // Reset the details section to a prompt (home / clear actions).
   function clearDetail() {
     currentFishId = null;
     detailReturn = null;
+    liveView = null;
     updateBack();
-    $("fishInfo").innerHTML = `<p class="detail-empty muted">Select a species above to see its details.</p>`;
+    $("fishInfo").innerHTML = `<p class="detail-empty muted">Pick a species, search any fish, or ask the specialist.</p>`;
   }
 
   // ── Rendering helpers ──────────────────────────────────────────
-  const badge = (t, c) => `<span class="badge ${c || ""}">${t}</span>`;
+  const badge = (t, c) => `<span class="badge ${c || ""}">${esc(t)}</span>`;
   function migBadge(m) {
     if (!m.migratory) return badge("Resident", "b-res");
     return m.confidence === "estimated"
-      ? badge("Migratory · estimated route", "b-est")
+      ? badge("Migratory · approximate route", "b-est")
       : badge("Migratory · documented route", "b-known");
   }
-  const iucnLabel = (code) =>
-    `${code} · ${({ LC: "Least Concern", NT: "Near Threatened", VU: "Vulnerable",
-      EN: "Endangered", CR: "Critically Endangered", DD: "Data Deficient" }[code] || "—")}`;
+  const IUCN = { LC: "Least Concern", NT: "Near Threatened", VU: "Vulnerable",
+    EN: "Endangered", CR: "Critically Endangered", DD: "Data Deficient" };
+  const iucnLabel = (code) => `${code} · ${IUCN[code] || "not assessed"}`;
   const cap = (s) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s);
+  const statRow = (icon, k, v) =>
+    `<div class="stat">${HR.icon(icon, "stat-ico")}<span>${esc(k)}</span><b>${esc(v)}</b></div>`;
+  const MONTH = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
-  function statRow(icon, k, v) {
-    return `<div class="stat">${HR.icon(icon, "stat-ico")}<span>${k}</span><b>${v}</b></div>`;
-  }
-
-  function renderFishInfo(f) {
+  function renderFishInfo(f, opts) {
     const m = f.migration;
     fillDetail(`
       <div class="info-head">
-        <h2>${f.common}</h2>
-        <div class="info-sci">${f.scientific} · ${f.family}</div>
+        <h2>${esc(f.common)}</h2>
+        <div class="info-sci">${esc(f.scientific)} · ${esc(f.family)}</div>
       </div>
       <div class="badge-row">${badge(f.water)} ${badge(f.category)} ${migBadge(m)}</div>
-      <p class="info-summary">${f.summary}</p>
+      <p class="info-summary">${esc(f.summary)}</p>
       <div class="stat-grid">
         ${statRow("ruler", "Max size", `${f.maxLengthCm} cm · ${f.maxWeightKg} kg`)}
         ${statRow("gauge", "Depth", `${f.depthM[0]}–${f.depthM[1]} m`)}
@@ -97,89 +102,82 @@ HR.app = (function () {
       </div>
       <div class="info-block">
         <h3>${HR.icon("hook")} How to catch</h3>
-        <p><b>Methods:</b> ${f.angling.methods.join(", ")}<br>
-        <b>Baits:</b> ${f.angling.baits.join(", ")}<br>
-        <b>Season:</b> ${f.angling.seasons} · <b>Difficulty:</b> ${f.angling.difficulty}</p>
+        <p><b>Methods:</b> ${esc(f.angling.methods.join(", "))}<br>
+        <b>Baits:</b> ${esc(f.angling.baits.join(", "))}<br>
+        <b>Season:</b> ${esc(f.angling.seasons)} · <b>Difficulty:</b> ${esc(f.angling.difficulty)}</p>
       </div>
       <div class="info-block">
         <h3>${HR.icon("route")} Migration</h3>
-        <p><b>${m.pattern}.</b> ${m.note}</p>
+        <p><b>${esc(m.pattern)}.</b> ${esc(m.note)}</p>
       </div>
       <div class="info-block">
         <h3>${HR.icon("pin")} Catch hotspots</h3>
-        <ul class="spot-list">${f.hotspots.map((h) => `<li>${h.name}</li>`).join("")}</ul>
+        <ul class="spot-list">${f.hotspots.map((h) =>
+          `<li><button class="spot-btn" data-fly="${h.lat},${h.lng}">${esc(h.name)}<span>${h.lat.toFixed(2)}, ${h.lng.toFixed(2)}</span></button></li>`).join("")}</ul>
       </div>
-      <button class="info-live-btn" data-live="${f.scientific}">${HR.icon("globe")} Overlay real records (live)</button>
-    `);
+      <button class="info-live-btn" data-live="${esc(f.scientific)}">${HR.icon("globe")} Show real records (live)</button>
+    `, opts);
   }
 
-  function renderLiveInfo(p) {
-    const wiki = p.wiki, est = p.estimatedMigration;
+  // Live records for the chosen month (or all of them).
+  function liveMonthPoints() {
+    if (!liveView) return [];
+    const pts = liveView.profile.occurrences;
+    return liveView.month ? pts.filter((p) => p.month === liveView.month) : pts;
+  }
+  function monthCounts(points) {
+    const c = new Array(12).fill(0);
+    for (const p of points) if (p.month) c[p.month - 1]++;
+    return c;
+  }
+
+  function renderLiveInfo(p, opts) {
+    const wiki = p.wiki;
+    // Exact counts over every record when the source gives them, else the
+    // sample's own.
+    const exact = Array.isArray(p.monthTotals) && p.monthTotals.some((n) => n > 0);
+    const counts = exact ? p.monthTotals : monthCounts(p.occurrences);
+    const peak = Math.max(1, ...counts);
+    const title = p.common ? cap(p.common) : p.scientific;
     fillDetail(`
       <div class="info-head">
-        <h2>${cap(p.common || p.query)} ${badge("LIVE", "b-live")}</h2>
-        <div class="info-sci">${p.scientific}</div>
+        <h2>${esc(title)} ${badge("Live", "b-live")}</h2>
+        <div class="info-sci">${esc(p.scientific)}${p.family ? " · " + esc(p.family) : ""}</div>
       </div>
-      ${wiki && wiki.thumbnail ? `<img class="live-photo" src="${wiki.thumbnail}" alt="">` : ""}
-      <p class="info-summary">${wiki ? wiki.extract : "No encyclopedia summary found for this species."}</p>
+      ${wiki && wiki.thumbnail ? `<img class="live-photo" src="${esc(wiki.thumbnail)}" alt="">` : ""}
+      <p class="info-summary">${wiki ? esc(wiki.extract) : "No encyclopedia summary found for this species."}</p>
       <div class="stat-grid">
-        ${statRow("pin", "Records", p.occurrences.length)}
+        ${statRow("pin", "Records worldwide", (p.totalRecords || 0).toLocaleString())}
         ${statRow("globe", "Source", p.source)}
-        ${statRow("route", "Route", est ? "estimated" : "—")}
+        ${statRow("route", "Sampled records", String(p.occurrences.length))}
       </div>
-      ${est
-        ? `<div class="info-block"><h3>${HR.icon("route")} Estimated movement</h3><p>${est.note}</p></div>`
-        : `<div class="info-block"><p class="muted">Not enough dated records to estimate a seasonal route — the dots show where it's recorded.</p></div>`}
+      <div class="info-block">
+        <h3>${HR.icon("calendar")} Records by month</h3>
+        <div class="month-bars" role="group" aria-label="Filter records by month">
+          <button class="month-all ${liveView && liveView.month ? "" : "active"}" data-month="0">All</button>
+          ${counts.map((n, i) => `
+            <button class="month-bar ${liveView && liveView.month === i + 1 ? "active" : ""}" data-month="${i + 1}" title="${MONTH[i]}: ${n.toLocaleString()} records">
+              <i style="height:${Math.round((n / peak) * 100)}%"></i><span>${MONTH[i][0]}</span>
+            </button>`).join("")}
+        </div>
+        <p class="muted small">Bars: ${exact ? "all dated records worldwide" : "records in the sample"}. Each dot is a real sighting or catch record; pick a month to see where it was recorded then.</p>
+      </div>
+      ${p.countries && p.countries.length ? `
+      <div class="info-block">
+        <h3>${HR.icon("pin")} Most records</h3>
+        <p>${p.countries.slice(0, 6).map((c) => `${esc(c.code)} <span class="muted">${c.records.toLocaleString()}</span>`).join(" · ")}</p>
+      </div>` : ""}
       <div class="info-links">
-        ${wiki && wiki.url ? `<a href="#" data-ext="${wiki.url}">${HR.icon("external")} Wikipedia</a>` : ""}
-        <a href="#" data-ext="https://www.gbif.org/species/search?q=${encodeURIComponent(p.scientific)}">${HR.icon("external")} GBIF</a>
+        ${wiki && wiki.url ? `<a href="#" data-ext="${esc(wiki.url)}">${HR.icon("external")} Wikipedia</a>` : ""}
+        ${p.gbifKey ? `<a href="#" data-ext="https://www.gbif.org/species/${encodeURIComponent(p.gbifKey)}">${HR.icon("external")} GBIF</a>` : ""}
       </div>
-    `);
+    `, opts);
   }
 
-  function meanPos(points) {
-    if (!points || !points.length) return { lat: 18, lng: 0 };
-    return {
-      lat: points.reduce((a, b) => a + b.lat, 0) / points.length,
-      lng: points.reduce((a, b) => a + b.lng, 0) / points.length,
-    };
-  }
-
-  // ── Selecting / looking up fish ────────────────────────────────
-  // A fish belongs in the water unless it's a pure freshwater resident
-  // (lake/river species that legitimately sit inland). Marine and
-  // sea-run species get their markers snapped off any land they landed on.
-  function isMarine(fish) {
-    return !(fish.water === "freshwater" && !fish.migration.migratory);
-  }
-
-  function selectFish(id) {
-    const fish = HR.fishById(id) || HR.findFish(id);
-    if (!fish) return lookupSpecies(id);
-    currentFishId = fish.id;
-    detailReturn = null; // a fresh fish view — nothing to go back to
-    updateBack();
-    HR.catalog.highlight(fish.id);
-    renderFishInfo(fish);
-    HR.globe.clear();
-    const marine = isMarine(fish);
-    const hotspots = marine ? HR.geo.snapPoints(fish.hotspots, 350) : fish.hotspots;
-    const m = fish.migration;
-    if (m.migratory && m.route && m.route.length > 1) {
-      const route = marine ? HR.geo.snapPoints(m.route, 350) : m.route;
-      HR.globe.drawRoute(route, m.confidence, { hotspots });
-    } else HR.globe.showHotspots(hotspots);
-  }
-
-  // Keep only route points that sit on water (after snapping); drop the rest.
-  const waterOnly = (pts) => (pts || []).filter((p) => HR.geo.isWater(p.lat, p.lng));
-
-  // Thin the live-record dots so a densely-sampled species (e.g. octopus,
-  // ~160 records stacked into overlapping blobs) doesn't crowd the globe.
-  // Collapse points onto a grid — one dot per cell — widening the cell until
-  // we're under the cap; if a genuinely wide spread is still too dense,
-  // fall back to a uniform sample. Estimation still uses the full record set.
-  function thinOccurrences(points, cap = 90) {
+  // ── Thinning dense record clouds ────────────────────────────────
+  // Collapse points onto a grid, one dot per cell, widening the cell until
+  // under the cap; a genuinely wide spread falls back to a uniform sample.
+  function thinOccurrences(points, cap = 160) {
     if (!points || points.length <= cap) return points || [];
     for (const step of [0.1, 0.25, 0.5, 1, 2, 4]) {
       const seen = new Set(), out = [];
@@ -194,82 +192,108 @@ HR.app = (function () {
     return points.filter((_, i) => i % stride === 0);
   }
 
-  // Decide whether monthly centroids form a route worth drawing. Too large
-  // a span is scattered noise (global records averaging across continents);
-  // too small means every month lands on the same spot (e.g. octopus, whose
-  // 12 waypoints collapsed into ~2° so their month labels piled on top of
-  // each other) — that's a cluster, not a migration, so show only the
-  // record cloud.
-  function plausibleRoute(pts) {
-    if (!pts || pts.length < 3) return false;
-    let a = 90, b = -90, c = 180, d = -180;
-    for (const p of pts) {
-      a = Math.min(a, p.lat); b = Math.max(b, p.lat);
-      c = Math.min(c, p.lng); d = Math.max(d, p.lng);
-    }
-    const latSpan = b - a, lngSpan = d - c;
-    return Math.max(latSpan, lngSpan) >= 5 && latSpan < 90 && lngSpan < 140;
+  function drawLiveRecords({ fly = true } = {}) {
+    const pts = thinOccurrences(liveMonthPoints());
+    HR.globe.showOccurrences(pts, { fly });
+    return pts.length;
   }
 
-  async function lookupSpecies(name, { fromFishId = null } = {}) {
-    // When launched from a curated fish's "Overlay real records" button we
-    // remember that fish so Back can return to it; list/agent lookups pass
-    // nothing, so Back stays hidden.
+  // ── Selecting / looking up fish ────────────────────────────────
+  // Draws a curated fish and returns a compact summary of what it drew.
+  function selectFish(id, { quiet = false } = {}) {
+    const fish = HR.fishById(id) || HR.findFish(id);
+    if (!fish) return null;
+    currentFishId = fish.id;
+    detailReturn = null;
+    liveView = null;
+    updateBack();
+    HR.catalog.highlight(fish.id);
+    renderFishInfo(fish, { quiet });
+    HR.globe.clear();
+    const m = fish.migration;
+    if (m.migratory && m.route && m.route.length > 1) {
+      HR.globe.drawRoute(m.route, m.confidence, { hotspots: fish.hotspots });
+    } else HR.globe.showHotspots(fish.hotspots);
+    return fish;
+  }
+
+  // Fetches and draws a live species. Returns the profile (or null).
+  async function lookupSpecies(name, { fromFishId = null, quiet = false } = {}) {
     detailReturn = fromFishId;
     updateBack();
     if (!HR.sources.online()) {
-      fillDetail(`<div class="info-head"><h2>${cap(name)}</h2></div>
-        <p class="muted">You're in <b>offline</b> mode, so I can't fetch live records.
-        Switch to Online or Auto in Settings, or pick a featured fish.</p>`);
-      return;
+      fillDetail(`<div class="info-head"><h2>${esc(cap(name))}</h2></div>
+        <p class="muted">You're offline, so live records can't be fetched.
+        Switch to Online or Auto in Settings, or pick a featured fish.</p>`, { quiet });
+      return null;
     }
-    fillDetail(`<div class="info-head"><h2>${cap(name)} ${badge("searching…", "b-live")}</h2></div>
-      <p class="muted">Fetching live records and photo…</p>`);
+    fillDetail(`<div class="info-head"><h2>${esc(cap(name))} ${badge("Searching", "b-live")}</h2></div>
+      <div class="loading-line"><span></span></div>
+      <p class="muted">Gathering records from every month of the year, and a photo.</p>`, { quiet });
     const p = await HR.sources.profile(name);
     if (!p || (!p.occurrences.length && !p.wiki)) {
-      fillDetail(`<div class="info-head"><h2>${cap(name)}</h2></div>
-        <p class="muted">I couldn't find live records for “${name}”. Try the scientific name, or a nearby species.</p>`);
-      return;
+      fillDetail(`<div class="info-head"><h2>${esc(cap(name))}</h2></div>
+        <p class="muted">No live records found for “${esc(name)}”. Try the scientific name, or a related species.</p>`, { quiet });
+      return null;
     }
-    renderLiveInfo(p);
+    liveView = { profile: p, month: 0 };
+    renderLiveInfo(p, { quiet });
     HR.globe.clear();
 
-    // Live records → pins, pulled off any coastline they overshot, then
-    // thinned so dense record clouds don't stack into an unreadable blob.
-    const occ = thinOccurrences(HR.geo.snapPoints(p.occurrences, 200));
-    HR.globe.showOccurrences(occ);
-
-    // If this species is in our curated atlas, show its clean, documented
-    // route and let the live records sit on top — live data augments the
-    // atlas, it never replaces it with a noisier guess.
-    const cur = HR.fishById(name) || HR.findFish(name) || HR.findFish(p.scientific);
-    if (cur && cur.migration.migratory && cur.migration.route && cur.migration.route.length > 1) {
-      const marine = isMarine(cur);
-      const route = marine ? HR.geo.snapPoints(cur.migration.route, 350) : cur.migration.route;
-      const hotspots = marine ? HR.geo.snapPoints(cur.hotspots, 350) : cur.hotspots;
-      HR.globe.drawRoute(route, cur.migration.confidence, { hotspots });
-      return; // pins (points layer) stay visible above the route
+    // A species in the curated atlas also gets its documented route.
+    const cur = HR.findFish(p.scientific) || (fromFishId && HR.fishById(fromFishId));
+    if (cur && cur.migration.migratory && cur.migration.route.length > 1) {
+      HR.globe.drawRoute(cur.migration.route, cur.migration.confidence, { hotspots: cur.hotspots });
+      drawLiveRecords({ fly: false });
+    } else {
+      drawLiveRecords({ fly: true });
     }
-
-    // Non-curated: draw the estimated route only if every waypoint sits in
-    // the water and it reads like a regional migration, not a global scatter.
-    if (p.estimatedMigration) {
-      const snapped = waterOnly(HR.geo.snapPoints(p.estimatedMigration.route, 700));
-      if (plausibleRoute(snapped)) { HR.globe.drawRoute(snapped, "estimated"); return; }
-    }
-    if (occ.length) {
-      const c = meanPos(occ);
-      HR.globe.flyTo(c.lat, c.lng, 2.2, 1500);
-    }
+    return p;
   }
 
+  async function setLiveMonth(month) {
+    if (!liveView) return 0;
+    const view = liveView;
+    view.month = month;
+    renderLiveInfo(view.profile, { quiet: true });
+    drawLiveRecords({ fly: false });
+    // The sample is four seasonal pages; a month it holds few records of is
+    // fetched on its own, then merged in.
+    const p = view.profile;
+    const have = month ? p.occurrences.filter((o) => o.month === month).length : Infinity;
+    if (month && have < 40 && p.gbifKey && p.source === "GBIF") {
+      const more = await HR.sources.monthRecords(p.gbifKey, month);
+      if (liveView !== view) return have; // another fish was opened meanwhile
+      const seen = new Set(p.occurrences.map((o) => o.id));
+      p.occurrences = p.occurrences.concat(more.filter((o) => !seen.has(o.id)));
+      if (view.month === month) drawLiveRecords({ fly: false });
+    }
+    return liveMonthPoints().length;
+  }
+
+  // ── Places the agent names ─────────────────────────────────────
+  function markPlaces(spots, { fly = true } = {}) {
+    const clean = (spots || [])
+      .map((s) => ({ name: String(s.name || "").slice(0, 60), lat: Number(s.lat), lng: Number(s.lng) }))
+      .filter((s) => Number.isFinite(s.lat) && Number.isFinite(s.lng) && Math.abs(s.lat) <= 90 && Math.abs(s.lng) <= 180)
+      .slice(0, 12);
+    if (!clean.length) return 0;
+    HR.globe.showPlaces(clean, { fly });
+    return clean.length;
+  }
+
+  function showArea(lat, lng, radiusKm, label) {
+    HR.globe.showArea(lat, lng, radiusKm, label);
+  }
+
+  // Executes actions from the text protocol (models without tool calls).
   async function runActions(actions) {
     for (const a of actions || []) {
       try {
         if (!a || !a.type) continue;
-        if (a.type === "showFish") selectFish(a.id || a.name);
-        else if (a.type === "lookup") await lookupSpecies(a.name || a.id);
-        else if (a.type === "flyTo") HR.globe.flyTo(a.lat, a.lng, a.altitude || 1.6, 1300);
+        if (a.type === "showFish") selectFish(a.id || a.name, { quiet: true });
+        else if (a.type === "lookup") await lookupSpecies(a.name || a.id, { quiet: true });
+        else if (a.type === "flyTo") HR.globe.flyTo(+a.lat, +a.lng, +a.altitude || 1.6, 1300);
         else if (a.type === "clear") { HR.globe.clear(); clearDetail(); }
         else if (a.type === "home") { HR.globe.home(); clearDetail(); }
       } catch (e) { console.warn("action failed", a, e); }
@@ -282,7 +306,6 @@ HR.app = (function () {
   function applyViewportLayout() {
     const ws = $("workspace");
     if (isMobile()) {
-      // full-bleed globe; both drawers closed until the user opens one
       ws.classList.add("is-mobile", "left-collapsed", "chat-hidden");
       $("expandLeft").hidden = false;
     } else {
@@ -296,27 +319,24 @@ HR.app = (function () {
     const ws = $("workspace");
     const hidden = force === undefined ? !ws.classList.contains("chat-hidden") : !force;
     ws.classList.toggle("chat-hidden", hidden);
-    // opening chat on mobile closes the left drawer (they overlap)
     if (!hidden && isMobile()) collapseLeft(true);
+    if (!hidden) setTimeout(() => { const i = $("chatInput"); if (i) i.focus(); }, 60);
   }
   function collapseLeft(collapsed) {
     const ws = $("workspace");
     ws.classList.toggle("left-collapsed", collapsed);
     $("expandLeft").hidden = !collapsed;
-    // opening the left drawer on mobile closes chat
     if (!collapsed && isMobile()) ws.classList.add("chat-hidden");
   }
 
-  // ── Left panel: drag the divider to resize the species / details split.
-  //    The species (top) section takes an explicit, clamped height and the
-  //    details section fills the rest; the choice persists as you browse. ─
+  // ── Left panel: drag the divider to resize species / details ───
   function initDetailDivider() {
     const divider = $("detailDivider"), cat = $("catalogView"), panel = $("leftPanel");
     if (!divider || !cat || !panel) return;
     let dragging = false;
     const clamp = (y) => {
       const top = cat.getBoundingClientRect().top;
-      const maxH = panel.getBoundingClientRect().bottom - top - 150; // keep details usable
+      const maxH = panel.getBoundingClientRect().bottom - top - 150;
       return Math.max(96, Math.min(y - top, maxH));
     };
     divider.addEventListener("pointerdown", (e) => {
@@ -346,12 +366,13 @@ HR.app = (function () {
     const pill = $("connPill");
     if (pill) { pill.textContent = online ? "Online" : "Offline"; pill.className = "conn-pill " + (online ? "online" : "offline"); }
     const imgUse = document.querySelector("#btnImagery use");
-    if (imgUse) imgUse.setAttribute("href", HR.state.imagery === "night" ? "#bk-moon" : "#bk-sun");
+    if (imgUse) imgUse.setAttribute("href", HR.state.imagery === "night" ? "#bk-sun" : "#bk-moon");
     const prov = $("providerPill");
     if (prov) HR.agent.resolveActive().then((r) => {
-      if (!r) return;
-      prov.textContent = r.usable ? HR.agent.PROVIDERS[r.providerId].label : "Local mode";
-      prov.className = "provider-pill " + (r.usable ? "" : "warn");
+      const usable = r && r.usable;
+      prov.textContent = usable ? r.p.label : "Local mode";
+      prov.title = usable ? `The specialist runs on ${r.p.label}` : "Add a provider key in Settings for full conversations";
+      prov.className = "provider-pill " + (usable ? "" : "warn");
     });
   }
 
@@ -377,36 +398,48 @@ HR.app = (function () {
     $("hideChat").addEventListener("click", () => toggleChat(false));
     $("collapseLeft").addEventListener("click", () => collapseLeft(true));
     $("expandLeft").addEventListener("click", () => collapseLeft(false));
-    // Back returns from a live-records overlay to the fish it was launched
-    // from; with nothing to return to it just clears the details section.
     $("detailBack").addEventListener("click", () => {
       if (detailReturn) selectFish(detailReturn);
       else clearDetail();
     });
     initDetailDivider();
-    clearDetail(); // start with the "select a species" prompt
+    clearDetail();
 
     $("fishInfo").addEventListener("click", (e) => {
       const live = e.target.closest("[data-live]");
       if (live) { lookupSpecies(live.getAttribute("data-live"), { fromFishId: currentFishId }); return; }
+      const month = e.target.closest("[data-month]");
+      if (month) { setLiveMonth(Number(month.getAttribute("data-month")) || 0); return; }
+      const fly = e.target.closest("[data-fly]");
+      if (fly) {
+        const [lat, lng] = fly.getAttribute("data-fly").split(",").map(Number);
+        HR.globe.flyTo(lat, lng, 0.9, 1200);
+        return;
+      }
       const ext = e.target.closest("[data-ext]");
       if (ext) { e.preventDefault(); HR.openExternal(ext.getAttribute("data-ext")); }
     });
 
+    // Keyboard: "/" focuses search, Escape closes settings or stops a reply.
+    document.addEventListener("keydown", (e) => {
+      const typing = /^(INPUT|TEXTAREA|SELECT)$/.test((e.target && e.target.tagName) || "");
+      if (e.key === "/" && !typing) { e.preventDefault(); $("catalogSearch").focus(); }
+      if (e.key === "Escape") {
+        if (HR.settings.isOpen()) HR.settings.close();
+        else HR.chat.stop();
+      }
+    });
+
     window.addEventListener("online", applySettings);
     window.addEventListener("offline", applySettings);
-
-    // Responsive: set the drawer layout now and whenever we cross the
-    // mobile breakpoint (covers desktop-window resize and rotation).
     MOBILE_MQ.addEventListener("change", applyViewportLayout);
     applyViewportLayout();
-
     applySettings();
   }
 
   return {
     init, selectFish, lookupSpecies, runActions, saveState, applySettings,
-    toggleChat, clearDetail,
+    toggleChat, clearDetail, markPlaces, showArea, setLiveMonth,
   };
 })();
 

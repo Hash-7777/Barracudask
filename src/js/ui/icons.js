@@ -27,6 +27,14 @@ window.HR = window.HR || {};
   <symbol id="bk-moon" viewBox="0 0 24 24"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3 6.6 6.6 0 0 0 21 12.8Z" ${S}/></symbol>
   <symbol id="bk-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3" ${S}/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1A1.6 1.6 0 0 0 8 19.4a1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H2a2 2 0 1 1 0-4h.1A1.6 1.6 0 0 0 3.6 8a1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3H8a1.6 1.6 0 0 0 1-1.5V2a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8V8a1.6 1.6 0 0 0 1.5 1H22a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1Z" ${S}/></symbol>
   <symbol id="bk-send" viewBox="0 0 24 24"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4 20-7Z" ${S}/></symbol>
+  <symbol id="bk-calendar" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="16" rx="2.5" ${S}/><path d="M16 2.5v4M8 2.5v4M3 10h18" ${S}/></symbol>
+  <symbol id="bk-stop" viewBox="0 0 24 24"><rect x="6.5" y="6.5" width="11" height="11" rx="2" ${F}/></symbol>
+  <symbol id="bk-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" ${S}/><path d="m15.5 8.5-2 5-5 2 2-5 5-2Z" ${S}/></symbol>
+  <symbol id="bk-tool" viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.2L3.5 17.3a1.8 1.8 0 0 0 2.6 2.6l5.8-5.8a4 4 0 0 0 5.2-5.4l-2.6 2.6-2.3-.5-.5-2.3 2.6-2.6Z" ${S}/></symbol>
+  <symbol id="bk-trash" viewBox="0 0 24 24"><path d="M3.5 6h17M8.5 6V4.2c0-.7.5-1.2 1.2-1.2h4.6c.7 0 1.2.5 1.2 1.2V6M6 6l1 13.6c.1.8.7 1.4 1.5 1.4h7c.8 0 1.4-.6 1.5-1.4L18 6" ${S}/></symbol>
+  <symbol id="bk-check" viewBox="0 0 24 24"><path d="M4.5 12.5 9.5 17.5 19.5 6.5" ${S}/></symbol>
+  <symbol id="bk-alert" viewBox="0 0 24 24"><path d="M12 3.5 2.5 20h19L12 3.5Z" ${S}/><path d="M12 10v4.5M12 17.4v.1" ${S}/></symbol>
+  <symbol id="bk-spinner" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 1-9 9" ${S}/></symbol>
   <symbol id="bk-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12" ${S}/></symbol>
   <symbol id="bk-chat" viewBox="0 0 24 24"><path d="M21 11.5a8 8 0 0 1-11.5 7.2L3 21l2.3-6.5A8 8 0 1 1 21 11.5Z" ${S}/></symbol>
   <symbol id="bk-chevron-right" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" ${S}/></symbol>
